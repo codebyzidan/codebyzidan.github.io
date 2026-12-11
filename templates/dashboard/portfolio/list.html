@@ -1,0 +1,197 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="text-xl font-extrabold tracking-tight">Daftar Proyek Portfolio</h2>
+      <p class="text-sm text-base-content/60">Kelola karya, status publikasi, galeri gambar, dan sorotan beranda.</p>
+    </div>
+    <c-lb.button as="a" href="{% url 'dashboard:project_create' %}" variant="primary" size="sm">
+      + Tambah Proyek Baru
+    </c-lb.button>
+  </div>
+
+  {% if featured_published_count > 3 %}
+  <c-lb.alert variant="warning" alertStyle="soft" class="text-sm">
+    <span>Saat ini terdapat <strong>{{ featured_published_count }} proyek</strong> berstatus <em>Published &amp; Unggulan</em>. Beranda secara otomatis menampilkan maksimal <strong>3 proyek</strong> berdasarkan angka urutan terkecil.</span>
+  </c-lb.alert>
+  {% endif %}
+
+  <!-- Filter & Search -->
+  <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+    <c-lb.card.body class="p-4">
+      <form method="get" action="{% url 'dashboard:project_list' %}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <div class="md:col-span-5">
+          <c-lb.input name="q"
+                      type="search"
+                      value="{{ search_query }}"
+                      placeholder="Cari judul, ringkasan, atau klien..."
+                      size="sm"
+                      class="w-full" />
+        </div>
+        <div class="md:col-span-3">
+          <c-lb.select name="status" size="sm" class="w-full">
+            <option value="">Semua Status</option>
+            <option value="published"{% if status_filter == 'published' %} selected{% endif %}>Published</option>
+            <option value="draft"{% if status_filter == 'draft' %} selected{% endif %}>Draft</option>
+            <option value="featured"{% if status_filter == 'featured' %} selected{% endif %}>Unggulan (Featured)</option>
+          </c-lb.select>
+        </div>
+        <div class="md:col-span-2">
+          <c-lb.select name="kategori" size="sm" class="w-full">
+            <option value="">Semua Kategori</option>
+            {% for cat in categories %}
+            <option value="{{ cat.slug }}"{% if category_filter == cat.slug %} selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </c-lb.select>
+        </div>
+        <div class="md:col-span-2 flex items-center gap-2">
+          <c-lb.button type="submit" variant="neutral" size="sm" class="flex-1">Filter</c-lb.button>
+          {% if status_filter or category_filter or search_query %}
+          <c-lb.button as="a" href="{% url 'dashboard:project_list' %}" btnStyle="ghost" size="sm">Reset</c-lb.button>
+          {% endif %}
+        </div>
+      </form>
+    </c-lb.card.body>
+  </c-lb.card>
+
+  <!-- Projects Table -->
+  <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+    <c-lb.card.body class="p-0">
+      {% if projects %}
+      <div class="overflow-x-auto">
+        <c-lb.table zebra>
+          <thead>
+            <tr>
+              <th>Proyek</th>
+              <th>Kategori</th>
+              <th>Tech Stack</th>
+              <th>Status</th>
+              <th class="text-center">Urutan</th>
+              <th class="text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for proj in projects %}
+            <tr>
+              <td>
+                <div class="flex items-center gap-3 min-w-[220px]">
+                  <div class="h-12 w-18 shrink-0 overflow-hidden rounded border border-base-300 bg-base-200 flex items-center justify-center">
+                    {% if proj.thumbnail %}
+                    <img src="{{ proj.thumbnail.url }}" alt="{{ proj.title }}" class="h-full w-full object-cover" />
+                    {% else %}
+                    <span class="text-[10px] font-bold text-base-content/40">NO IMG</span>
+                    {% endif %}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm truncate max-w-[240px]">{{ proj.title }}</div>
+                    <div class="text-xs text-base-content/55 flex items-center gap-2">
+                      <span>/{{ proj.slug }}/</span>
+                      {% if proj.year %}<span>• {{ proj.year }}</span>{% endif %}
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td class="text-sm">{{ proj.category.name|default:"—" }}</td>
+              <td>
+                <div class="flex flex-wrap gap-1 max-w-[200px]">
+                  {% for stack in proj.tech_stacks.all|slice:":3" %}
+                  <c-lb.badge variant="neutral" style="soft" size="xs">{{ stack.name }}</c-lb.badge>
+                  {% empty %}
+                  <span class="text-xs text-base-content/40">—</span>
+                  {% endfor %}
+                  {% if proj.tech_stacks.all|length > 3 %}
+                  <c-lb.badge variant="primary" style="soft" size="xs">+{{ proj.tech_stacks.all|length|add:"-3" }}</c-lb.badge>
+                  {% endif %}
+                </div>
+              </td>
+              <td>
+                <div class="flex flex-col items-start gap-1">
+                  {% if proj.status == 'published' %}
+                  <c-lb.badge variant="success" style="soft" size="sm">Published</c-lb.badge>
+                  {% else %}
+                  <c-lb.badge variant="warning" style="soft" size="sm">Draft</c-lb.badge>
+                  {% endif %}
+                  {% if proj.is_featured %}
+                  <c-lb.badge variant="accent" size="xs" class="font-bold">★ Beranda</c-lb.badge>
+                  {% endif %}
+                </div>
+              </td>
+              <td class="text-center font-mono text-xs">{{ proj.order }}</td>
+              <td class="text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <c-lb.button as="a" href="{{ proj.get_absolute_url }}" target="_blank" rel="noopener noreferrer" size="xs" btnStyle="ghost">
+                    {% if proj.status == 'draft' %}Preview{% else %}Lihat{% endif %}
+                  </c-lb.button>
+                  <c-lb.button as="a" href="{% url 'dashboard:project_edit' proj.pk %}" size="xs" variant="primary" btnStyle="soft">
+                    Edit
+                  </c-lb.button>
+                  <c-lb.button type="button" size="xs" variant="error" btnStyle="soft"
+                               onclick="document.getElementById('delete-project-{{ proj.pk }}').showModal()">
+                    Hapus
+                  </c-lb.button>
+                </div>
+
+                <c-lb.modal id="delete-project-{{ proj.pk }}" withBackdrop withCloseBtn>
+                  <h3 class="text-lg font-extrabold text-left">Hapus Proyek?</h3>
+                  <p class="py-3 text-sm text-base-content/75 text-left whitespace-normal">
+                    Proyek <strong>{{ proj.title }}</strong> beserta gambar sampul dan seluruh galeri gambarnya akan dihapus secara permanen.
+                  </p>
+                  <c-lb.modal.action>
+                    <form method="dialog">
+                      <c-lb.button size="sm" btnStyle="ghost">Batal</c-lb.button>
+                    </form>
+                    <form method="post" action="{% url 'dashboard:project_delete' proj.pk %}">
+                      {% csrf_token %}
+                      <c-lb.button type="submit" size="sm" variant="error">Ya, Hapus Permanen</c-lb.button>
+                    </form>
+                  </c-lb.modal.action>
+                </c-lb.modal>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </c-lb.table>
+      </div>
+
+      {% if page_obj.has_other_pages %}
+      <div class="p-4 border-t border-base-200 flex items-center justify-between flex-wrap gap-3">
+        <span class="text-xs text-base-content/60">
+          Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} proyek)
+        </span>
+        <c-lb.pagination>
+          {% if page_obj.has_previous %}
+          <a class="join-item btn btn-sm"
+             href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">«</a>
+          {% else %}
+          <button type="button" class="join-item btn btn-sm btn-disabled">«</button>
+          {% endif %}
+          {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <button type="button" class="join-item btn btn-sm btn-primary">{{ num }}</button>
+            {% else %}
+            <a class="join-item btn btn-sm"
+               href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ num }}">{{ num }}</a>
+            {% endif %}
+          {% endfor %}
+          {% if page_obj.has_next %}
+          <a class="join-item btn btn-sm"
+             href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">»</a>
+          {% else %}
+          <button type="button" class="join-item btn btn-sm btn-disabled">»</button>
+          {% endif %}
+        </c-lb.pagination>
+      </div>
+      {% endif %}
+      {% else %}
+      <div class="p-12 text-center space-y-3">
+        <p class="text-base font-bold">Belum ada proyek yang ditemukan.</p>
+        <p class="text-sm text-base-content/60">Tambahkan proyek portfolio pertama atau ubah filter pencarian Anda.</p>
+        <c-lb.button as="a" href="{% url 'dashboard:project_create' %}" variant="primary" size="sm">+ Tambah Proyek</c-lb.button>
+      </div>
+      {% endif %}
+    </c-lb.card.body>
+  </c-lb.card>
+</div>
+{% endblock %}

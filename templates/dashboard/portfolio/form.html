@@ -1,0 +1,395 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="text-xl font-extrabold tracking-tight">
+        {% if is_edit %}Edit Proyek: {{ project.title }}{% else %}Tambah Proyek Portfolio Baru{% endif %}
+      </h2>
+      <p class="text-sm text-base-content/60">Lengkapi informasi studi kasus, tech stack, tautan eksternal, dan media visual proyek.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      {% if is_edit %}
+      <c-lb.button as="a" href="{{ project.get_absolute_url }}" target="_blank" rel="noopener noreferrer" btnStyle="outline" size="sm">
+        {% if project.status == 'draft' %}Preview Draft ↗{% else %}Lihat di Publik ↗{% endif %}
+      </c-lb.button>
+      {% endif %}
+      <c-lb.button as="a" href="{% url 'dashboard:project_list' %}" btnStyle="ghost" size="sm">
+        ← Kembali ke Daftar
+      </c-lb.button>
+    </div>
+  </div>
+
+  {% if form.errors or gallery_errors %}
+  <c-lb.alert variant="error" alertStyle="soft" class="text-sm">
+    <div class="space-y-1">
+      <div class="font-bold">Mohon periksa kembali data yang Anda masukkan:</div>
+      <ul class="list-disc pl-5 text-xs space-y-0.5">
+        {% for field in form %}
+          {% for err in field.errors %}
+          <li><strong>{{ field.label }}:</strong> {{ err }}</li>
+          {% endfor %}
+        {% endfor %}
+        {% for err in form.non_field_errors %}
+        <li>{{ err }}</li>
+        {% endfor %}
+        {% for err in gallery_errors %}
+        <li><strong>Galeri Gambar:</strong> {{ err }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </c-lb.alert>
+  {% endif %}
+
+  {% if featured_published_count >= 3 and not is_edit or featured_published_count > 3 %}
+  <c-lb.alert variant="warning" alertStyle="soft" class="text-sm">
+    <span>Catatan: Saat ini sudah ada <strong>{{ featured_published_count }} proyek</strong> unggulan aktif di beranda. Beranda menampilkan maksimal <strong>3 proyek</strong> berdasarkan urutan terkecil.</span>
+  </c-lb.alert>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    {% csrf_token %}
+
+    <!-- Left Column: Main Content & Case Study -->
+    <div class="lg:col-span-2 space-y-6">
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-4">
+          <c-lb.card.title class="text-base font-extrabold">Informasi Inti</c-lb.card.title>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5 sm:col-span-2">
+              <label for="id_title" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Judul Proyek *</label>
+              <c-lb.input id="id_title" name="title" type="text" value="{{ form.title.value|default:'' }}" required placeholder="Contoh: Sistem Informasi Akademik Sekolah" class="w-full" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="id_slug" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Slug URL</label>
+              <c-lb.input id="id_slug" name="slug" type="text" value="{{ form.slug.value|default:'' }}" placeholder="otomatis-dari-judul" class="w-full font-mono text-sm" />
+              <p class="text-[11px] text-base-content/55">Kosongkan agar dibuat otomatis dari judul.</p>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="id_category" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Kategori</label>
+              <c-lb.select id="id_category" name="category" class="w-full">
+                <option value="">— Tanpa Kategori —</option>
+                {% for cat in categories %}
+                <option value="{{ cat.pk }}"{% if form.category.value|stringformat:'s' == cat.pk|stringformat:'s' %} selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+              </c-lb.select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="id_year" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Tahun</label>
+              <c-lb.input id="id_year" name="year" type="number" min="2000" max="2100" value="{{ form.year.value|default:'' }}" placeholder="2026" class="w-full" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="id_client_or_type" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Klien / Tipe (Opsional)</label>
+              <c-lb.input id="id_client_or_type" name="client_or_type" type="text" value="{{ form.client_or_type.value|default:'' }}" placeholder="Contoh: UMKM, Sekolah, Proyek Internal" class="w-full" />
+            </div>
+
+            <div class="space-y-1.5 sm:col-span-2">
+              <label for="id_role" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Peran (Opsional)</label>
+              <c-lb.input id="id_role" name="role" type="text" value="{{ form.role.value|default:'' }}" placeholder="Contoh: Full-Stack Web Developer" class="w-full" />
+            </div>
+
+            <div class="space-y-1.5 sm:col-span-2">
+              <label for="id_summary" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Ringkasan Singkat *</label>
+              <c-lb.textarea id="id_summary" name="summary" rows="2" required placeholder="Ringkasan 1–2 kalimat yang tampil pada kartu portfolio..." class="w-full">{{ form.summary.value|default:'' }}</c-lb.textarea>
+            </div>
+          </div>
+        </c-lb.card.body>
+      </c-lb.card>
+
+      <!-- Case Study -->
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-4">
+          <c-lb.card.title class="text-base font-extrabold">Uraian Studi Kasus</c-lb.card.title>
+
+          <div class="space-y-1.5">
+            <label for="id_problem_statement" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Latar Belakang / Masalah</label>
+            <c-lb.textarea id="id_problem_statement" name="problem_statement" rows="4" placeholder="Jelaskan kendala operasional yang sebelumnya dihadapi..." class="w-full">{{ form.problem_statement.value|default:'' }}</c-lb.textarea>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="id_solution_description" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Solusi yang Dibangun</label>
+            <c-lb.textarea id="id_solution_description" name="solution_description" rows="4" placeholder="Uraikan bagaimana aplikasi dirancang untuk menyelesaikan masalah tersebut..." class="w-full">{{ form.solution_description.value|default:'' }}</c-lb.textarea>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="id_key_features" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Fitur Utama / Hasil (1 baris = 1 poin)</label>
+            <c-lb.textarea id="id_key_features" name="key_features" rows="4" placeholder="Manajemen data terpusat&#10;Laporan rekap otomatis ke PDF &amp; Excel&#10;Hak akses multi-peran" class="w-full">{{ form.key_features.value|default:'' }}</c-lb.textarea>
+          </div>
+        </c-lb.card.body>
+      </c-lb.card>
+
+      <!-- Tech Stack Selection + Quick Add -->
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <c-lb.card.title class="text-base font-extrabold">Tech Stack</c-lb.card.title>
+            <a href="{% url 'dashboard:taxonomy_list' %}?tab=tech" class="text-xs font-bold text-primary hover:underline">Kelola semua →</a>
+          </div>
+
+          <div id="tech-stack-checkboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {% for stack in tech_stacks %}
+            <label class="flex items-center gap-2 p-2.5 rounded-md border border-base-300 bg-base-200/40 hover:border-primary/50 cursor-pointer text-sm">
+              {% if stack.pk in selected_stack_ids %}
+              <c-lb.checkbox name="tech_stacks" value="{{ stack.pk }}" size="sm" variant="primary" checked />
+              {% else %}
+              <c-lb.checkbox name="tech_stacks" value="{{ stack.pk }}" size="sm" variant="primary" />
+              {% endif %}
+              <span class="truncate font-medium">{{ stack.name }}</span>
+            </label>
+            {% empty %}
+            <p class="col-span-full text-xs text-base-content/55" id="empty-tech-hint">Belum ada Tech Stack. Tambahkan di bawah.</p>
+            {% endfor %}
+          </div>
+
+          <!-- Quick inline TechStack creation -->
+          <div class="pt-3 border-t border-base-200">
+            <div class="text-xs font-bold uppercase tracking-wider text-base-content/60 mb-2">Tambah Tech Stack Cepat</div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <c-lb.input id="quick-tech-name" type="text" size="sm" placeholder="Contoh: HTMX, Docker..." class="flex-1 min-w-[160px]" />
+              <c-lb.select id="quick-tech-group" size="sm" class="w-40">
+                {% for val, label in tech_stack_groups %}
+                <option value="{{ val }}">{{ label }}</option>
+                {% endfor %}
+              </c-lb.select>
+              <c-lb.button type="button" id="quick-tech-btn" size="sm" variant="neutral">+ Tambah</c-lb.button>
+            </div>
+            <p id="quick-tech-feedback" class="text-xs mt-1.5 hidden"></p>
+          </div>
+        </c-lb.card.body>
+      </c-lb.card>
+
+      <!-- External Links -->
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-4">
+          <c-lb.card.title class="text-base font-extrabold">Tautan Eksternal Proyek</c-lb.card.title>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="id_live_url" class="text-xs font-bold uppercase tracking-wider text-base-content/70">URL Live Demo / Website</label>
+              <c-lb.input id="id_live_url" name="live_url" type="url" value="{{ form.live_url.value|default:'' }}" placeholder="https://contoh.zids.id" class="w-full" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="id_repo_url" class="text-xs font-bold uppercase tracking-wider text-base-content/70">URL Repository / Kode</label>
+              <c-lb.input id="id_repo_url" name="repo_url" type="url" value="{{ form.repo_url.value|default:'' }}" placeholder="https://github.com/..." class="w-full" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="id_extra_url" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Tautan Tambahan (Opsional)</label>
+              <c-lb.input id="id_extra_url" name="extra_url" type="url" value="{{ form.extra_url.value|default:'' }}" placeholder="https://..." class="w-full" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="id_extra_url_label" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Label Tautan Tambahan</label>
+              <c-lb.input id="id_extra_url_label" name="extra_url_label" type="text" value="{{ form.extra_url_label.value|default:'' }}" placeholder="Contoh: Video Demo / Dokumentasi" class="w-full" />
+            </div>
+          </div>
+        </c-lb.card.body>
+      </c-lb.card>
+    </div>
+
+    <!-- Right Column: Publishing & Media Uploads -->
+    <div class="space-y-6">
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-4">
+          <c-lb.card.title class="text-base font-extrabold">Publikasi &amp; Urutan</c-lb.card.title>
+
+          <div class="space-y-1.5">
+            <label for="id_status" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Status</label>
+            <c-lb.select id="id_status" name="status" class="w-full">
+              <option value="draft"{% if form.status.value == 'draft' or not form.status.value %} selected{% endif %}>Draft (Belum Publik)</option>
+              <option value="published"{% if form.status.value == 'published' %} selected{% endif %}>Published (Tampil di Publik)</option>
+            </c-lb.select>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 p-3 rounded-md bg-base-200/70 border border-base-300">
+            <div>
+              <div class="text-sm font-bold">Tampilkan di Beranda</div>
+              <div class="text-[11px] text-base-content/60">Sorot pada section Portfolio Unggulan</div>
+            </div>
+            {% if form.is_featured.value %}
+            <c-lb.toggle name="is_featured" variant="primary" checked />
+            {% else %}
+            <c-lb.toggle name="is_featured" variant="primary" />
+            {% endif %}
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="id_order" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Angka Urutan</label>
+            <c-lb.input id="id_order" name="order" type="number" value="{{ form.order.value|default:0 }}" class="w-full" />
+            <p class="text-[11px] text-base-content/55">Angka lebih kecil tampil lebih awal.</p>
+          </div>
+
+          <div class="pt-2">
+            <c-lb.button type="submit" variant="primary" modifier="block" class="font-bold">
+              {% if is_edit %}Simpan Perubahan Proyek{% else %}Simpan Proyek Baru{% endif %}
+            </c-lb.button>
+          </div>
+        </c-lb.card.body>
+      </c-lb.card>
+
+      <!-- Thumbnail Upload -->
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-3">
+          <c-lb.card.title class="text-base font-extrabold">Gambar Sampul (Thumbnail)</c-lb.card.title>
+
+          {% if is_edit and project.thumbnail %}
+          <div class="rounded-md overflow-hidden border border-base-300 bg-base-200 aspect-[16/10]">
+            <img src="{{ project.thumbnail.url }}" alt="{{ project.title }}" class="w-full h-full object-cover" />
+          </div>
+          <label class="flex items-center gap-2 text-xs text-error font-semibold cursor-pointer">
+            <c-lb.checkbox name="remove_thumbnail" size="xs" variant="error" />
+            <span>Hapus gambar sampul saat ini</span>
+          </label>
+          {% endif %}
+
+          <c-lb.file-input name="thumbnail" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" size="sm" class="w-full" />
+          <p class="text-[11px] text-base-content/55">Format JPG, PNG, atau WEBP. Maksimal 5 MB. Rasio ideal 16:10.</p>
+        </c-lb.card.body>
+      </c-lb.card>
+
+      <!-- Gallery Multiple Upload -->
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-3">
+          <c-lb.card.title class="text-base font-extrabold">Tambah Gambar Galeri</c-lb.card.title>
+          <c-lb.file-input name="gallery_images" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" size="sm" class="w-full" />
+          <p class="text-[11px] text-base-content/55">Bisa pilih beberapa gambar sekaligus (maks. 5 MB per file).</p>
+        </c-lb.card.body>
+      </c-lb.card>
+    </div>
+  </form>
+
+  <!-- Existing Gallery Management (separate forms to avoid nested form tags) -->
+  {% if is_edit %}
+  <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+    <c-lb.card.body class="space-y-4">
+      <div class="flex items-center justify-between">
+        <c-lb.card.title class="text-base font-extrabold">Galeri Gambar Tersimpan ({{ gallery_images|length }})</c-lb.card.title>
+      </div>
+
+      {% if gallery_images %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for img in gallery_images %}
+        <div class="rounded-lg border border-base-300 overflow-hidden bg-base-200/30 flex flex-col">
+          <div class="aspect-[16/10] bg-base-200 overflow-hidden">
+            <img src="{{ img.image.url }}" alt="{{ img.caption|default:project.title }}" class="w-full h-full object-cover" />
+          </div>
+          <div class="p-3 space-y-2 flex-1 flex flex-col">
+            <form method="post" action="{% url 'dashboard:project_image_update' project.pk img.pk %}" class="space-y-2">
+              {% csrf_token %}
+              <c-lb.input name="caption" type="text" value="{{ img.caption }}" placeholder="Keterangan gambar..." size="xs" class="w-full" />
+              <div class="flex items-center gap-2">
+                <label class="text-[11px] text-base-content/60">Urutan:</label>
+                <c-lb.input name="order" type="number" value="{{ img.order }}" size="xs" class="w-20" />
+                <c-lb.button type="submit" size="xs" variant="primary" btnStyle="soft" class="ml-auto">Simpan</c-lb.button>
+              </div>
+            </form>
+            <div class="pt-2 border-t border-base-200 flex justify-end">
+              <c-lb.button type="button" size="xs" variant="error" btnStyle="ghost"
+                           onclick="document.getElementById('del-img-{{ img.pk }}').showModal()">
+                Hapus Gambar
+              </c-lb.button>
+            </div>
+          </div>
+
+          <c-lb.modal id="del-img-{{ img.pk }}" withBackdrop withCloseBtn>
+            <h3 class="text-base font-extrabold">Hapus Gambar Galeri?</h3>
+            <p class="py-3 text-sm text-base-content/75">Gambar ini akan dihapus permanen dari galeri proyek.</p>
+            <c-lb.modal.action>
+              <form method="dialog"><c-lb.button size="sm" btnStyle="ghost">Batal</c-lb.button></form>
+              <form method="post" action="{% url 'dashboard:project_image_delete' project.pk img.pk %}">
+                {% csrf_token %}
+                <c-lb.button type="submit" size="sm" variant="error">Hapus</c-lb.button>
+              </form>
+            </c-lb.modal.action>
+          </c-lb.modal>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-sm text-base-content/55">Belum ada gambar galeri tambahan. Unggah gambar melalui panel <em>Tambah Gambar Galeri</em> di atas lalu simpan proyek.</p>
+      {% endif %}
+    </c-lb.card.body>
+  </c-lb.card>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (() => {
+    const btn = document.getElementById('quick-tech-btn');
+    const nameInput = document.getElementById('quick-tech-name');
+    const groupSelect = document.getElementById('quick-tech-group');
+    const container = document.getElementById('tech-stack-checkboxes');
+    const feedback = document.getElementById('quick-tech-feedback');
+    if (!btn || !nameInput || !container) return;
+
+    btn.addEventListener('click', async () => {
+      const name = nameInput.value.trim();
+      if (!name) {
+        feedback.textContent = 'Masukkan nama teknologi terlebih dahulu.';
+        feedback.className = 'text-xs mt-1.5 text-error';
+        return;
+      }
+
+      const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
+      const body = new URLSearchParams({ name, group: groupSelect.value });
+      btn.disabled = true;
+      try {
+        const res = await fetch("{% url 'dashboard:quick_tech_stack' %}", {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrfToken, 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString(),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          feedback.textContent = data.error || 'Gagal menambah tech stack.';
+          feedback.className = 'text-xs mt-1.5 text-error';
+          return;
+        }
+
+        const emptyHint = document.getElementById('empty-tech-hint');
+        if (emptyHint) emptyHint.remove();
+
+        const existingInput = container.querySelector(`input[name="tech_stacks"][value="${data.id}"]`);
+        if (existingInput) {
+          existingInput.checked = true;
+        } else {
+          const label = document.createElement('label');
+          label.className = 'flex items-center gap-2 p-2.5 rounded-md border border-base-300 bg-base-200/40 hover:border-primary/50 cursor-pointer text-sm';
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.name = 'tech_stacks';
+          input.value = String(data.id);
+          input.checked = true;
+          input.className = 'checkbox checkbox-sm checkbox-primary';
+          const span = document.createElement('span');
+          span.className = 'truncate font-medium';
+          span.textContent = data.name;
+          label.appendChild(input);
+          label.appendChild(span);
+          container.appendChild(label);
+        }
+
+        nameInput.value = '';
+        feedback.textContent = data.created
+          ? `"${data.name}" ditambahkan dan langsung dipilih.`
+          : `"${data.name}" sudah ada dan langsung dipilih.`;
+        feedback.className = 'text-xs mt-1.5 text-success font-medium';
+      } catch (err) {
+        feedback.textContent = 'Terjadi kesalahan jaringan.';
+        feedback.className = 'text-xs mt-1.5 text-error';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,247 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h2 class="text-xl font-extrabold tracking-tight">Kategori Proyek &amp; Tech Stack</h2>
+    <p class="text-sm text-base-content/60">Kelola taksonomi filter halaman Portfolio serta daftar keahlian di halaman Tentang Saya.</p>
+  </div>
+
+  <c-lb.tabs style="border" name="taxonomy_tabs">
+    <!-- Tab 1: Kategori Proyek -->
+    <c-lb.tabs.content name="taxonomy_tabs" title="Kategori Proyek ({{ categories|length }})" class="pt-6" :checked="is_categories_tab">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+          <c-lb.card.body class="space-y-4">
+            <c-lb.card.title class="text-base font-extrabold">
+              {% if edit_category %}Edit Kategori{% else %}Tambah Kategori Baru{% endif %}
+            </c-lb.card.title>
+
+            <form method="post" action="{% url 'dashboard:category_save' %}" class="space-y-3">
+              {% csrf_token %}
+              {% if edit_category %}
+              <input type="hidden" name="pk" value="{{ edit_category.pk }}" />
+              {% endif %}
+
+              <div class="space-y-1">
+                <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Nama Kategori *</label>
+                <c-lb.input name="name" type="text" value="{{ category_form.name.value|default:'' }}" required placeholder="Contoh: Aplikasi Web" class="w-full" />
+              </div>
+
+              <div class="space-y-1">
+                <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Slug (Opsional)</label>
+                <c-lb.input name="slug" type="text" value="{{ category_form.slug.value|default:'' }}" placeholder="otomatis-dari-nama" class="w-full font-mono text-sm" />
+              </div>
+
+              <div class="space-y-1">
+                <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Urutan</label>
+                <c-lb.input name="order" type="number" value="{{ category_form.order.value|default:0 }}" class="w-full" />
+              </div>
+
+              <div class="flex gap-2 pt-2">
+                <c-lb.button type="submit" variant="primary" size="sm" class="flex-1">
+                  {% if edit_category %}Simpan Perubahan{% else %}+ Tambah Kategori{% endif %}
+                </c-lb.button>
+                {% if edit_category %}
+                <c-lb.button as="a" href="{% url 'dashboard:taxonomy_list' %}?tab=categories" btnStyle="ghost" size="sm">Batal</c-lb.button>
+                {% endif %}
+              </div>
+            </form>
+          </c-lb.card.body>
+        </c-lb.card>
+
+        <c-lb.card class="bg-base-100 border border-base-300 shadow-xs lg:col-span-2">
+          <c-lb.card.body class="p-0">
+            {% if categories %}
+            <div class="overflow-x-auto">
+              <c-lb.table zebra>
+                <thead>
+                  <tr>
+                    <th>Nama Kategori</th>
+                    <th>Slug</th>
+                    <th class="text-center">Dipakai</th>
+                    <th class="text-center">Urutan</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for cat in categories %}
+                  <tr>
+                    <td class="font-bold">{{ cat.name }}</td>
+                    <td class="font-mono text-xs text-base-content/65">{{ cat.slug }}</td>
+                    <td class="text-center">
+                      <c-lb.badge variant="neutral" style="soft" size="sm">{{ cat.project_count }} proyek</c-lb.badge>
+                    </td>
+                    <td class="text-center font-mono text-xs">{{ cat.order }}</td>
+                    <td class="text-right whitespace-nowrap">
+                      <c-lb.button as="a" href="{% url 'dashboard:taxonomy_list' %}?tab=categories&amp;edit_category={{ cat.pk }}" size="xs" variant="primary" btnStyle="soft">Edit</c-lb.button>
+                      <c-lb.button type="button" size="xs" variant="error" btnStyle="soft"
+                                   onclick="document.getElementById('del-cat-{{ cat.pk }}').showModal()">Hapus</c-lb.button>
+
+                      <c-lb.modal id="del-cat-{{ cat.pk }}" withBackdrop withCloseBtn>
+                        <h3 class="text-lg font-extrabold text-left">Hapus Kategori "{{ cat.name }}"?</h3>
+                        <p class="py-3 text-sm text-base-content/75 text-left whitespace-normal">
+                          {% if cat.project_count > 0 %}
+                          Kategori ini sedang digunakan oleh <strong>{{ cat.project_count }} proyek</strong>. Proyek-proyek tersebut tidak akan terhapus, namun akan menjadi tanpa kategori.
+                          {% else %}
+                          Kategori ini belum digunakan oleh proyek mana pun dan aman untuk dihapus.
+                          {% endif %}
+                        </p>
+                        <c-lb.modal.action>
+                          <form method="dialog"><c-lb.button size="sm" btnStyle="ghost">Batal</c-lb.button></form>
+                          <form method="post" action="{% url 'dashboard:category_delete' cat.pk %}">
+                            {% csrf_token %}
+                            <c-lb.button type="submit" size="sm" variant="error">Ya, Hapus</c-lb.button>
+                          </form>
+                        </c-lb.modal.action>
+                      </c-lb.modal>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </c-lb.table>
+            </div>
+            {% else %}
+            <div class="p-8 text-center text-sm text-base-content/60">Belum ada kategori proyek.</div>
+            {% endif %}
+          </c-lb.card.body>
+        </c-lb.card>
+      </div>
+    </c-lb.tabs.content>
+
+    <!-- Tab 2: Tech Stack -->
+    <c-lb.tabs.content name="taxonomy_tabs" title="Tech Stack ({{ tech_stacks|length }})" class="pt-6" :checked="is_tech_tab">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+          <c-lb.card.body class="space-y-4">
+            <c-lb.card.title class="text-base font-extrabold">
+              {% if edit_tech %}Edit Tech Stack{% else %}Tambah Tech Stack Baru{% endif %}
+            </c-lb.card.title>
+
+            <form method="post" action="{% url 'dashboard:tech_save' %}" class="space-y-3">
+              {% csrf_token %}
+              {% if edit_tech %}
+              <input type="hidden" name="pk" value="{{ edit_tech.pk }}" />
+              {% endif %}
+
+              <div class="space-y-1">
+                <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Nama Teknologi *</label>
+                <c-lb.input name="name" type="text" value="{{ tech_form.name.value|default:'' }}" required placeholder="Contoh: Django, PostgreSQL" class="w-full" />
+              </div>
+
+              <div class="space-y-1">
+                <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Slug (Opsional)</label>
+                <c-lb.input name="slug" type="text" value="{{ tech_form.slug.value|default:'' }}" placeholder="otomatis-dari-nama" class="w-full font-mono text-sm" />
+              </div>
+
+              <div class="space-y-1">
+                <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Kelompok</label>
+                <c-lb.select name="group" class="w-full">
+                  {% for val, label in tech_groups %}
+                  <option value="{{ val }}"{% if tech_form.group.value == val %} selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </c-lb.select>
+              </div>
+
+              <div class="space-y-1">
+                <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Urutan</label>
+                <c-lb.input name="order" type="number" value="{{ tech_form.order.value|default:0 }}" class="w-full" />
+              </div>
+
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-md bg-base-200/70 border border-base-300">
+                <span class="text-xs font-bold">Tampil di Tentang Saya</span>
+                {% if edit_tech %}
+                  {% if edit_tech.show_on_profile %}
+                  <c-lb.toggle name="show_on_profile" size="sm" variant="primary" checked />
+                  {% else %}
+                  <c-lb.toggle name="show_on_profile" size="sm" variant="primary" />
+                  {% endif %}
+                {% else %}
+                <c-lb.toggle name="show_on_profile" size="sm" variant="primary" checked />
+                {% endif %}
+              </div>
+
+              <div class="flex gap-2 pt-2">
+                <c-lb.button type="submit" variant="primary" size="sm" class="flex-1">
+                  {% if edit_tech %}Simpan Perubahan{% else %}+ Tambah Tech Stack{% endif %}
+                </c-lb.button>
+                {% if edit_tech %}
+                <c-lb.button as="a" href="{% url 'dashboard:taxonomy_list' %}?tab=tech" btnStyle="ghost" size="sm">Batal</c-lb.button>
+                {% endif %}
+              </div>
+            </form>
+          </c-lb.card.body>
+        </c-lb.card>
+
+        <c-lb.card class="bg-base-100 border border-base-300 shadow-xs lg:col-span-2">
+          <c-lb.card.body class="p-0">
+            {% if tech_stacks %}
+            <div class="overflow-x-auto">
+              <c-lb.table zebra>
+                <thead>
+                  <tr>
+                    <th>Teknologi</th>
+                    <th>Grup</th>
+                    <th class="text-center">Profil</th>
+                    <th class="text-center">Dipakai</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for stack in tech_stacks %}
+                  <tr>
+                    <td>
+                      <div class="font-bold">{{ stack.name }}</div>
+                      <div class="font-mono text-[11px] text-base-content/55">{{ stack.slug }}</div>
+                    </td>
+                    <td>
+                      <c-lb.badge variant="info" style="soft" size="sm">{{ stack.get_group_display }}</c-lb.badge>
+                    </td>
+                    <td class="text-center">
+                      {% if stack.show_on_profile %}
+                      <c-lb.badge variant="success" style="soft" size="xs">Tampil</c-lb.badge>
+                      {% else %}
+                      <c-lb.badge variant="neutral" style="ghost" size="xs">Tersembunyi</c-lb.badge>
+                      {% endif %}
+                    </td>
+                    <td class="text-center">
+                      <c-lb.badge variant="neutral" style="soft" size="sm">{{ stack.project_count }} proyek</c-lb.badge>
+                    </td>
+                    <td class="text-right whitespace-nowrap">
+                      <c-lb.button as="a" href="{% url 'dashboard:taxonomy_list' %}?tab=tech&amp;edit_tech={{ stack.pk }}" size="xs" variant="primary" btnStyle="soft">Edit</c-lb.button>
+                      <c-lb.button type="button" size="xs" variant="error" btnStyle="soft"
+                                   onclick="document.getElementById('del-tech-{{ stack.pk }}').showModal()">Hapus</c-lb.button>
+
+                      <c-lb.modal id="del-tech-{{ stack.pk }}" withBackdrop withCloseBtn>
+                        <h3 class="text-lg font-extrabold text-left">Hapus Tech Stack "{{ stack.name }}"?</h3>
+                        <p class="py-3 text-sm text-base-content/75 text-left whitespace-normal">
+                          {% if stack.project_count > 0 %}
+                          Teknologi ini sedang ditautkan pada <strong>{{ stack.project_count }} proyek</strong>. Jika dihapus, tag ini akan dilepas dari proyek-proyek tersebut.
+                          {% else %}
+                          Teknologi ini belum digunakan oleh proyek mana pun dan aman untuk dihapus.
+                          {% endif %}
+                        </p>
+                        <c-lb.modal.action>
+                          <form method="dialog"><c-lb.button size="sm" btnStyle="ghost">Batal</c-lb.button></form>
+                          <form method="post" action="{% url 'dashboard:tech_delete' stack.pk %}">
+                            {% csrf_token %}
+                            <c-lb.button type="submit" size="sm" variant="error">Ya, Hapus</c-lb.button>
+                          </form>
+                        </c-lb.modal.action>
+                      </c-lb.modal>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </c-lb.table>
+            </div>
+            {% else %}
+            <div class="p-8 text-center text-sm text-base-content/60">Belum ada data Tech Stack.</div>
+            {% endif %}
+          </c-lb.card.body>
+        </c-lb.card>
+      </div>
+    </c-lb.tabs.content>
+  </c-lb.tabs>
+</div>
+{% endblock %}

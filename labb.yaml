@@ -1,0 +1,9 @@
+css:
+  build:
+    input: static_src/input.css
+    output: static/css/output.css
+    minify: true
+  packages:
+    labb:
+    - themes
+    - components

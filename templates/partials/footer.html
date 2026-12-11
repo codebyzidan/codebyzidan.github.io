@@ -1,0 +1,16 @@
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a class="brand footer-brand" href="{% if is_home_page %}#beranda{% else %}{% url 'core:home' %}{% endif %}">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>zids<span class="dot">.</span>id</span>
+    </a>
+    <span class="footer-copy">© <span id="year">{{ current_year }}</span> {{ site_settings.site_name }}. {{ site_settings.footer_tagline }}</span>
+    <div class="footer-links">
+      <a href="{% if is_home_page %}#layanan{% else %}{% url 'core:home' %}#layanan{% endif %}">Layanan</a>
+      <a href="{% url 'portfolio:list' %}">Portfolio</a>
+      <a href="{% url 'core:about' %}">Tentang Saya</a>
+      <a href="{% if is_home_page %}#kontak{% else %}{% url 'core:home' %}#kontak{% endif %}">Kontak</a>
+      <a href="{% if is_home_page %}#beranda{% else %}#top{% endif %}">Kembali ke atas ↑</a>
+    </div>
+  </div>
+</footer>

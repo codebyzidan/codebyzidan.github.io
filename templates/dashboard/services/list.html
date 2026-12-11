@@ -1,0 +1,130 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h2 class="text-xl font-extrabold tracking-tight">Kelola Layanan Beranda</h2>
+    <p class="text-sm text-base-content/60">Kartu layanan yang aktif akan tampil otomatis pada section <strong>#layanan</strong> di beranda.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+      <c-lb.card.body class="space-y-4">
+        <c-lb.card.title class="text-base font-extrabold">
+          {% if edit_service %}Edit Layanan{% else %}Tambah Layanan Baru{% endif %}
+        </c-lb.card.title>
+
+        <form method="post" action="{% url 'dashboard:service_save' %}" class="space-y-3">
+          {% csrf_token %}
+          {% if edit_service %}
+          <input type="hidden" name="pk" value="{{ edit_service.pk }}" />
+          {% endif %}
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="space-y-1">
+              <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Simbol/Ikon</label>
+              <c-lb.input name="icon" type="text" value="{{ form.icon.value|default:'⌘' }}" required class="w-full text-center text-lg" />
+            </div>
+            <div class="col-span-2 space-y-1">
+              <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Urutan</label>
+              <c-lb.input name="order" type="number" value="{{ form.order.value|default:0 }}" class="w-full" />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Judul Layanan *</label>
+            <c-lb.input name="title" type="text" value="{{ form.title.value|default:'' }}" required placeholder="Contoh: Website & aplikasi web" class="w-full" />
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Deskripsi Singkat *</label>
+            <c-lb.textarea name="description" rows="4" required placeholder="Jelaskan manfaat layanan dalam bahasa yang mudah dipahami..." class="w-full">{{ form.description.value|default:'' }}</c-lb.textarea>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-md bg-base-200/70 border border-base-300">
+            <span class="text-xs font-bold">Tampilkan di Beranda</span>
+            {% if edit_service %}
+              {% if edit_service.is_active %}
+              <c-lb.toggle name="is_active" size="sm" variant="primary" checked />
+              {% else %}
+              <c-lb.toggle name="is_active" size="sm" variant="primary" />
+              {% endif %}
+            {% else %}
+            <c-lb.toggle name="is_active" size="sm" variant="primary" checked />
+            {% endif %}
+          </div>
+
+          <div class="flex gap-2 pt-2">
+            <c-lb.button type="submit" variant="primary" size="sm" class="flex-1">
+              {% if edit_service %}Simpan Perubahan{% else %}+ Tambah Layanan{% endif %}
+            </c-lb.button>
+            {% if edit_service %}
+            <c-lb.button as="a" href="{% url 'dashboard:service_list' %}" btnStyle="ghost" size="sm">Batal</c-lb.button>
+            {% endif %}
+          </div>
+        </form>
+      </c-lb.card.body>
+    </c-lb.card>
+
+    <c-lb.card class="bg-base-100 border border-base-300 shadow-xs lg:col-span-2">
+      <c-lb.card.body class="p-0">
+        {% if services %}
+        <div class="overflow-x-auto">
+          <c-lb.table zebra>
+            <thead>
+              <tr>
+                <th class="w-12 text-center">Ikon</th>
+                <th>Layanan</th>
+                <th class="text-center">Urutan</th>
+                <th class="text-center">Status</th>
+                <th class="text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in services %}
+              <tr>
+                <td class="text-center text-lg font-bold text-primary">{{ item.icon }}</td>
+                <td>
+                  <div class="font-bold text-sm">{{ item.title }}</div>
+                  <div class="text-xs text-base-content/65 line-clamp-2 max-w-md">{{ item.description }}</div>
+                </td>
+                <td class="text-center font-mono text-xs">{{ item.order }}</td>
+                <td class="text-center">
+                  {% if item.is_active %}
+                  <c-lb.badge variant="success" style="soft" size="xs">Aktif</c-lb.badge>
+                  {% else %}
+                  <c-lb.badge variant="neutral" style="ghost" size="xs">Nonaktif</c-lb.badge>
+                  {% endif %}
+                </td>
+                <td class="text-right whitespace-nowrap">
+                  <c-lb.button as="a" href="{% url 'dashboard:service_list' %}?edit={{ item.pk }}" size="xs" variant="primary" btnStyle="soft">Edit</c-lb.button>
+                  <c-lb.button type="button" size="xs" variant="error" btnStyle="soft"
+                               onclick="document.getElementById('del-srv-{{ item.pk }}').showModal()">Hapus</c-lb.button>
+
+                  <c-lb.modal id="del-srv-{{ item.pk }}" withBackdrop withCloseBtn>
+                    <h3 class="text-lg font-extrabold text-left">Hapus Layanan?</h3>
+                    <p class="py-3 text-sm text-base-content/75 text-left whitespace-normal">
+                      Layanan <strong>{{ item.title }}</strong> akan dihapus dari daftar beranda.
+                    </p>
+                    <c-lb.modal.action>
+                      <form method="dialog"><c-lb.button size="sm" btnStyle="ghost">Batal</c-lb.button></form>
+                      <form method="post" action="{% url 'dashboard:service_delete' item.pk %}">
+                        {% csrf_token %}
+                        <c-lb.button type="submit" size="sm" variant="error">Ya, Hapus</c-lb.button>
+                      </form>
+                    </c-lb.modal.action>
+                  </c-lb.modal>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </c-lb.table>
+        </div>
+        {% else %}
+        <div class="p-8 text-center text-sm text-base-content/60">Belum ada data layanan di database.</div>
+        {% endif %}
+      </c-lb.card.body>
+    </c-lb.card>
+  </div>
+</div>
+{% endblock %}

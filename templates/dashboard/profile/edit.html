@@ -1,0 +1,329 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block content %}
+<div class="space-y-8">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="text-xl font-extrabold tracking-tight">Profil, Foto, CV &amp; Pengalaman</h2>
+      <p class="text-sm text-base-content/60">Informasi ini ditampilkan secara langsung di halaman publik <strong>Tentang Saya</strong> (`/tentang/`).</p>
+    </div>
+    <c-lb.button as="a" href="{% url 'core:about' %}" target="_blank" rel="noopener noreferrer" btnStyle="outline" size="sm">
+      Lihat Halaman Tentang Saya ↗
+    </c-lb.button>
+  </div>
+
+  {% if form.errors %}
+  <c-lb.alert variant="error" alertStyle="soft" class="text-sm">
+    <div class="space-y-1">
+      <div class="font-bold">Gagal menyimpan profil. Periksa kesalahan berikut:</div>
+      <ul class="list-disc pl-5 text-xs space-y-0.5">
+        {% for field in form %}
+          {% for err in field.errors %}
+          <li><strong>{{ field.label }}:</strong> {{ err }}</li>
+          {% endfor %}
+        {% endfor %}
+      </ul>
+    </div>
+  </c-lb.alert>
+  {% endif %}
+
+  <!-- Profile, Photo & CV Form -->
+  <form method="post" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    {% csrf_token %}
+
+    <div class="lg:col-span-2 space-y-6">
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-4">
+          <c-lb.card.title class="text-base font-extrabold">Identitas &amp; Bio</c-lb.card.title>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="id_full_name" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Nama Lengkap *</label>
+              <c-lb.input id="id_full_name" name="full_name" type="text" value="{{ form.full_name.value|default:'' }}" required class="w-full" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="id_role_title" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Peran / Headline *</label>
+              <c-lb.input id="id_role_title" name="role_title" type="text" value="{{ form.role_title.value|default:'' }}" required class="w-full" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="id_location" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Lokasi</label>
+              <c-lb.input id="id_location" name="location" type="text" value="{{ form.location.value|default:'' }}" placeholder="Contoh: Jakarta, Indonesia" class="w-full" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="id_availability_text" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Teks Status Ketersediaan</label>
+              <c-lb.input id="id_availability_text" name="availability_text" type="text" value="{{ form.availability_text.value|default:'' }}" placeholder="Tersedia untuk proyek baru" class="w-full" />
+            </div>
+
+            <div class="sm:col-span-2 flex items-center justify-between gap-3 p-3 rounded-md bg-base-200/70 border border-base-300">
+              <div>
+                <div class="text-sm font-bold">Sedang Tersedia untuk Proyek Baru</div>
+                <div class="text-[11px] text-base-content/60">Mengatur indikator hijau/lime aktif pada badge ketersediaan.</div>
+              </div>
+              {% if form.is_available.value %}
+              <c-lb.toggle name="is_available" variant="primary" checked />
+              {% else %}
+              <c-lb.toggle name="is_available" variant="primary" />
+              {% endif %}
+            </div>
+
+            <div class="space-y-1.5 sm:col-span-2">
+              <label for="id_short_bio" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Bio Singkat (Hero)</label>
+              <c-lb.textarea id="id_short_bio" name="short_bio" rows="3" class="w-full">{{ form.short_bio.value|default:'' }}</c-lb.textarea>
+            </div>
+
+            <div class="space-y-1.5 sm:col-span-2">
+              <label for="id_full_bio" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Bio Lengkap (Section Latar Belakang)</label>
+              <c-lb.textarea id="id_full_bio" name="full_bio" rows="5" placeholder="Ceritakan pengalaman, pendekatan kerja, dan fokus keahlian Anda..." class="w-full">{{ form.full_bio.value|default:'' }}</c-lb.textarea>
+            </div>
+          </div>
+        </c-lb.card.body>
+      </c-lb.card>
+
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-4">
+          <c-lb.card.title class="text-base font-extrabold">Kontak &amp; Tautan Profesional</c-lb.card.title>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="id_email" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Email</label>
+              <c-lb.input id="id_email" name="email" type="email" value="{{ form.email.value|default:'' }}" placeholder="halo@zids.id" class="w-full" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="id_github_url" class="text-xs font-bold uppercase tracking-wider text-base-content/70">GitHub URL</label>
+              <c-lb.input id="id_github_url" name="github_url" type="url" value="{{ form.github_url.value|default:'' }}" placeholder="https://github.com/..." class="w-full" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="id_linkedin_url" class="text-xs font-bold uppercase tracking-wider text-base-content/70">LinkedIn URL</label>
+              <c-lb.input id="id_linkedin_url" name="linkedin_url" type="url" value="{{ form.linkedin_url.value|default:'' }}" placeholder="https://linkedin.com/in/..." class="w-full" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="id_website_url" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Website / Sosial Lain</label>
+              <c-lb.input id="id_website_url" name="website_url" type="url" value="{{ form.website_url.value|default:'' }}" placeholder="https://..." class="w-full" />
+            </div>
+          </div>
+        </c-lb.card.body>
+      </c-lb.card>
+    </div>
+
+    <!-- Right Column: Photo & CV Upload -->
+    <div class="space-y-6">
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-3">
+          <c-lb.card.title class="text-base font-extrabold">Foto Profil</c-lb.card.title>
+
+          <div class="flex items-center gap-4">
+            <div class="h-24 w-20 rounded-md overflow-hidden border border-base-300 bg-neutral text-accent flex items-center justify-center shrink-0">
+              {% if photo_exists %}
+              <img src="{{ profile.photo.url }}" alt="{{ profile.full_name }}" class="h-full w-full object-cover" />
+              {% else %}
+              <span class="text-2xl font-extrabold">{{ profile.initials }}</span>
+              {% endif %}
+            </div>
+            <div class="text-xs text-base-content/65 space-y-1">
+              {% if photo_exists %}
+              <div class="font-bold text-success">Foto aktif terunggah</div>
+              <label class="flex items-center gap-2 text-error font-semibold cursor-pointer pt-1">
+                <c-lb.checkbox name="remove_photo" size="xs" variant="error" />
+                <span>Hapus foto saat ini</span>
+              </label>
+              {% else %}
+              <div>Belum ada foto. Halaman publik menampilkan inisial <strong>{{ profile.initials }}</strong>.</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <c-lb.file-input name="photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" size="sm" class="w-full" />
+          <p class="text-[11px] text-base-content/55">Format JPG, PNG, WEBP. Maks. 5 MB.</p>
+        </c-lb.card.body>
+      </c-lb.card>
+
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-3">
+          <c-lb.card.title class="text-base font-extrabold">Curriculum Vitae (PDF)</c-lb.card.title>
+
+          {% if cv_info %}
+          <div class="p-3 rounded-md bg-base-200 border border-base-300 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold truncate">{{ cv_info.name }}</div>
+                <div class="text-[11px] text-base-content/60">
+                  {{ cv_info.size }}{% if cv_info.updated_at %} • Diperbarui {{ cv_info.updated_at|date:"d M Y, H:i" }}{% endif %}
+                </div>
+              </div>
+              <c-lb.badge variant="success" style="soft" size="xs">PDF</c-lb.badge>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a href="{{ cv_info.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline">Preview ↗</a>
+              <a href="{% url 'core:cv_download' %}" class="btn btn-xs btn-primary">Unduh ↓</a>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-error font-semibold cursor-pointer pt-1">
+              <c-lb.checkbox name="remove_cv" size="xs" variant="error" />
+              <span>Hapus file CV saat ini</span>
+            </label>
+          </div>
+          {% else %}
+          <p class="text-xs text-base-content/60">Belum ada file CV PDF yang diunggah.</p>
+          {% endif %}
+
+          <c-lb.file-input name="cv_file" accept=".pdf,application/pdf" size="sm" class="w-full" />
+          <p class="text-[11px] text-base-content/55">Hanya file PDF valid (`%PDF-`). Maks. 5 MB. Tanggal pembaruan otomatis tercatat.</p>
+        </c-lb.card.body>
+      </c-lb.card>
+
+      <c-lb.button type="submit" variant="primary" modifier="block" class="font-bold">
+        Simpan Profil, Foto &amp; CV
+      </c-lb.button>
+    </div>
+  </form>
+
+  <!-- Experiences, Education & Certifications Section -->
+  <div id="riwayat" class="pt-4 border-t border-base-300 space-y-4">
+    <div>
+      <h3 class="text-lg font-extrabold tracking-tight">Riwayat Pengalaman, Pendidikan &amp; Sertifikasi</h3>
+      <p class="text-sm text-base-content/60">Kelola daftar timeline yang tampil di halaman Tentang Saya.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-3">
+          <c-lb.card.title class="text-base font-extrabold">
+            {% if edit_exp %}Edit Riwayat{% else %}Tambah Riwayat Baru{% endif %}
+          </c-lb.card.title>
+
+          <form method="post" action="{% url 'dashboard:experience_save' %}" class="space-y-3">
+            {% csrf_token %}
+            {% if edit_exp %}
+            <input type="hidden" name="pk" value="{{ edit_exp.pk }}" />
+            {% endif %}
+
+            <div class="space-y-1">
+              <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Jenis</label>
+              <c-lb.select name="entry_type" class="w-full">
+                {% for val, label in entry_types %}
+                <option value="{{ val }}"{% if exp_form.entry_type.value == val %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </c-lb.select>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Posisi / Gelar / Judul *</label>
+              <c-lb.input name="title" type="text" value="{{ exp_form.title.value|default:'' }}" required placeholder="Contoh: Full-Stack Web Developer" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Instansi / Perusahaan *</label>
+              <c-lb.input name="organization" type="text" value="{{ exp_form.organization.value|default:'' }}" required placeholder="Contoh: Zids.id" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Periode *</label>
+              <c-lb.input name="period" type="text" value="{{ exp_form.period.value|default:'' }}" required placeholder="Contoh: 2023 — Sekarang" class="w-full" />
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Deskripsi Singkat</label>
+              <c-lb.textarea name="description" rows="3" class="w-full">{{ exp_form.description.value|default:'' }}</c-lb.textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 items-center">
+              <div class="space-y-1">
+                <label class="text-xs font-bold uppercase tracking-wider text-base-content/70">Urutan</label>
+                <c-lb.input name="order" type="number" value="{{ exp_form.order.value|default:0 }}" size="sm" class="w-full" />
+              </div>
+              <label class="flex items-center justify-between gap-2 pt-5 cursor-pointer">
+                <span class="text-xs font-bold">Aktif</span>
+                {% if edit_exp %}
+                  {% if edit_exp.is_active %}
+                  <c-lb.toggle name="is_active" size="sm" variant="primary" checked />
+                  {% else %}
+                  <c-lb.toggle name="is_active" size="sm" variant="primary" />
+                  {% endif %}
+                {% else %}
+                <c-lb.toggle name="is_active" size="sm" variant="primary" checked />
+                {% endif %}
+              </label>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+              <c-lb.button type="submit" variant="primary" size="sm" class="flex-1">
+                {% if edit_exp %}Simpan Perubahan{% else %}+ Tambah Riwayat{% endif %}
+              </c-lb.button>
+              {% if edit_exp %}
+              <c-lb.button as="a" href="{% url 'dashboard:profile_edit' %}#riwayat" btnStyle="ghost" size="sm">Batal</c-lb.button>
+              {% endif %}
+            </div>
+          </form>
+        </c-lb.card.body>
+      </c-lb.card>
+
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs lg:col-span-2">
+        <c-lb.card.body class="p-0">
+          {% if experiences %}
+          <div class="overflow-x-auto">
+            <c-lb.table zebra>
+              <thead>
+                <tr>
+                  <th>Riwayat</th>
+                  <th>Jenis</th>
+                  <th>Periode</th>
+                  <th class="text-center">Status</th>
+                  <th class="text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in experiences %}
+                <tr>
+                  <td>
+                    <div class="font-bold text-sm">{{ item.title }}</div>
+                    <div class="text-xs text-base-content/60">{{ item.organization }}</div>
+                  </td>
+                  <td>
+                    <c-lb.badge variant="info" style="soft" size="xs">{{ item.get_entry_type_display }}</c-lb.badge>
+                  </td>
+                  <td class="text-xs whitespace-nowrap">{{ item.period }}</td>
+                  <td class="text-center">
+                    {% if item.is_active %}
+                    <c-lb.badge variant="success" style="soft" size="xs">Aktif</c-lb.badge>
+                    {% else %}
+                    <c-lb.badge variant="neutral" style="ghost" size="xs">Nonaktif</c-lb.badge>
+                    {% endif %}
+                  </td>
+                  <td class="text-right whitespace-nowrap">
+                    <c-lb.button as="a" href="{% url 'dashboard:profile_edit' %}?edit_exp={{ item.pk }}#riwayat" size="xs" variant="primary" btnStyle="soft">Edit</c-lb.button>
+                    <c-lb.button type="button" size="xs" variant="error" btnStyle="soft"
+                                 onclick="document.getElementById('del-exp-{{ item.pk }}').showModal()">Hapus</c-lb.button>
+
+                    <c-lb.modal id="del-exp-{{ item.pk }}" withBackdrop withCloseBtn>
+                      <h3 class="text-lg font-extrabold text-left">Hapus Riwayat?</h3>
+                      <p class="py-3 text-sm text-base-content/75 text-left whitespace-normal">
+                        Riwayat <strong>{{ item.title }} — {{ item.organization }}</strong> akan dihapus permanen.
+                      </p>
+                      <c-lb.modal.action>
+                        <form method="dialog"><c-lb.button size="sm" btnStyle="ghost">Batal</c-lb.button></form>
+                        <form method="post" action="{% url 'dashboard:experience_delete' item.pk %}">
+                          {% csrf_token %}
+                          <c-lb.button type="submit" size="sm" variant="error">Ya, Hapus</c-lb.button>
+                        </form>
+                      </c-lb.modal.action>
+                    </c-lb.modal>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </c-lb.table>
+          </div>
+          {% else %}
+          <div class="p-8 text-center text-sm text-base-content/60">Belum ada riwayat pengalaman atau pendidikan.</div>
+          {% endif %}
+        </c-lb.card.body>
+      </c-lb.card>
+    </div>
+  </div>
+</div>
+{% endblock %}

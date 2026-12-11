@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ project.title }} — Portfolio {{ site_settings.site_name }}{% endblock %}
+{% block meta_description %}{{ project.summary }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ project.title }} — {{ site_settings.site_name }}{% endblock %}
+{% block og_description %}{{ project.summary }}{% endblock %}
+{% block og_image %}{% if og_image_url %}<meta property="og:image" content="{{ og_image_url }}" />{% endif %}{% endblock %}
+
+{% block content %}
+{% if is_draft_preview %}
+<div class="draft-banner" role="status">
+  <div class="container draft-banner-inner">
+    <span><strong>Mode Preview Draft</strong> — Proyek ini belum dipublikasikan dan hanya terlihat oleh admin yang sedang login.</span>
+    <a href="{% url 'dashboard:project_edit' project.pk %}">Edit Proyek di Dashboard →</a>
+  </div>
+</div>
+{% endif %}
+
+<section class="page-hero detail-hero">
+  <div class="container">
+    <nav class="breadcrumb reveal" aria-label="Breadcrumb">
+      <a href="{% url 'core:home' %}">Beranda</a>
+      <span aria-hidden="true">/</span>
+      <a href="{% url 'portfolio:list' %}">Portfolio</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ project.title }}</span>
+    </nav>
+
+    <div class="detail-hero-grid reveal">
+      <div class="detail-hero-main">
+        <div class="detail-meta-pills">
+          {% if project.category %}
+          <a class="detail-pill detail-pill-lime" href="{% url 'portfolio:list' %}?kategori={{ project.category.slug }}">{{ project.category.name }}</a>
+          {% endif %}
+          {% if project.year %}
+          <span class="detail-pill">{{ project.year }}</span>
+          {% endif %}
+          {% if project.client_or_type %}
+          <span class="detail-pill">{{ project.client_or_type }}</span>
+          {% endif %}
+          {% if project.role %}
+          <span class="detail-pill">{{ project.role }}</span>
+          {% endif %}
+        </div>
+
+        <h1>{{ project.title }}</h1>
+        <p class="detail-summary">{{ project.summary }}</p>
+
+        {% if project.live_url or project.repo_url or project.extra_url %}
+        <div class="detail-ext-actions">
+          {% if project.live_url %}
+          <a class="btn btn-primary" href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer">
+            Kunjungi Website / Demo <span class="arrow">↗</span>
+          </a>
+          {% endif %}
+          {% if project.repo_url %}
+          <a class="btn btn-outline" href="{{ project.repo_url }}" target="_blank" rel="noopener noreferrer">
+            Lihat Kode / Repo <span class="arrow">↗</span>
+          </a>
+          {% endif %}
+          {% if project.extra_url %}
+          <a class="btn btn-outline" href="{{ project.extra_url }}" target="_blank" rel="noopener noreferrer">
+            {{ project.extra_url_label|default:"Tautan Lainnya" }} <span class="arrow">↗</span>
+          </a>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section detail-body-section">
+  <div class="container">
+    {% if project.thumbnail %}
+    <figure class="detail-cover reveal">
+      <button type="button"
+              class="detail-cover-trigger"
+              data-lightbox-src="{{ project.thumbnail.url }}"
+              data-lightbox-caption="{{ project.title }}"
+              aria-label="Perbesar gambar sampul {{ project.title }}">
+        <img src="{{ project.thumbnail.url }}" alt="{{ project.title }}" />
+        <span class="lightbox-hint">Perbesar gambar ↗</span>
+      </button>
+    </figure>
+    {% endif %}
+
+    <div class="detail-layout">
+      <div class="detail-article">
+        {% if project.problem_statement %}
+        <section class="case-block reveal">
+          <span class="eyebrow">01 / Latar Belakang &amp; Masalah</span>
+          <h2>Tantangan yang ingin diselesaikan</h2>
+          <div class="case-prose">{{ project.problem_statement|linebreaks }}</div>
+        </section>
+        {% endif %}
+
+        {% if project.solution_description %}
+        <section class="case-block reveal">
+          <span class="eyebrow">02 / Pendekatan &amp; Solusi</span>
+          <h2>Solusi yang dibangun</h2>
+          <div class="case-prose">{{ project.solution_description|linebreaks }}</div>
+        </section>
+        {% endif %}
+
+        {% if project.feature_list %}
+        <section class="case-block reveal">
+          <span class="eyebrow">03 / Fitur Utama &amp; Hasil</span>
+          <h2>Poin penting dalam aplikasi</h2>
+          <ul class="feature-checklist">
+            {% for feature in project.feature_list %}
+            <li>
+              <span class="feature-bullet" aria-hidden="true">✓</span>
+              <span>{{ feature }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endif %}
+
+        {% if gallery_images %}
+        <section class="case-block reveal">
+          <span class="eyebrow">Galeri Tampilan</span>
+          <h2>Cuplikan layar &amp; dokumentasi</h2>
+          <div class="gallery-grid">
+            {% for item in gallery_images %}
+            <figure class="gallery-card">
+              <button type="button"
+                      class="gallery-trigger"
+                      data-lightbox-src="{{ item.image.url }}"
+                      data-lightbox-caption="{{ item.caption|default:project.title }}"
+                      aria-label="Perbesar gambar galeri: {{ item.caption|default:project.title }}">
+                <img src="{{ item.image.url }}" alt="{{ item.caption|default:project.title }}" loading="lazy" />
+              </button>
+              {% if item.caption %}
+              <figcaption>{{ item.caption }}</figcaption>
+              {% endif %}
+            </figure>
+            {% endfor %}
+          </div>
+        </section>
+        {% endif %}
+      </div>
+
+      <aside class="detail-sidebar">
+        <div class="sidebar-card reveal">
+          <h3>Ringkasan Proyek</h3>
+          <dl class="meta-dl">
+            {% if project.category %}
+            <div>
+              <dt>Kategori</dt>
+              <dd>{{ project.category.name }}</dd>
+            </div>
+            {% endif %}
+            {% if project.year %}
+            <div>
+              <dt>Tahun</dt>
+              <dd>{{ project.year }}</dd>
+            </div>
+            {% endif %}
+            {% if project.client_or_type %}
+            <div>
+              <dt>Klien / Tipe</dt>
+              <dd>{{ project.client_or_type }}</dd>
+            </div>
+            {% endif %}
+            {% if project.role %}
+            <div>
+              <dt>Peran</dt>
+              <dd>{{ project.role }}</dd>
+            </div>
+            {% endif %}
+          </dl>
+
+          {% if tech_stacks %}
+          <div class="sidebar-divider"></div>
+          <h4>Tech Stack</h4>
+          <div class="sidebar-tech-list">
+            {% for stack in tech_stacks %}
+            <a class="sidebar-tech-badge" href="{% url 'portfolio:list' %}?tech={{ stack.slug }}">{{ stack.name }}</a>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="sidebar-cta reveal">
+          <span class="eyebrow">Diskusi Serupa</span>
+          <h3>Butuh aplikasi dengan kebutuhan serupa?</h3>
+          <p>Ceritakan alur kerja di tempat Anda. Kita bahas solusi paling praktis dan sesuai anggaran.</p>
+          <a class="contact-direct sidebar-wa-btn"
+             href="{{ wa_project_url|default:'#kontak' }}"
+             {% if wa_project_url %}target="_blank" rel="noopener noreferrer" data-wa-configured="true"{% else %}data-wa-configured="false"{% endif %}>
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.02 3.2A12.7 12.7 0 0 0 5.08 22.34L3.3 28.8l6.62-1.74A12.7 12.7 0 1 0 16.02 3.2Zm0 23.2c-1.92 0-3.8-.52-5.45-1.52l-.39-.23-3.93 1.03 1.05-3.83-.25-.4a10.15 10.15 0 1 1 8.97 4.95Zm5.57-7.6c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.78-1.68-2.08-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.48-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.87 1.22 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.18-1.42-.08-.12-.28-.2-.58-.35Z"/></svg>
+            <span>Tanya via WhatsApp</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{% if related_projects %}
+<section class="section related-section">
+  <div class="container">
+    <div class="section-heading reveal">
+      <div>
+        <span class="eyebrow">Karya Lainnya</span>
+        <h2>Lihat proyek lainnya.</h2>
+      </div>
+      <a class="btn btn-dark" href="{% url 'portfolio:list' %}">Semua Portfolio <span class="arrow">→</span></a>
+    </div>
+    <div class="pf-grid">
+      {% for project in related_projects %}
+      {% include 'partials/project_card.html' %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<div class="lightbox-modal" id="lightbox-modal" role="dialog" aria-modal="true" aria-label="Pratinjau gambar" hidden>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+  <div class="lightbox-dialog">
+    <button type="button" class="lightbox-close" data-lightbox-close aria-label="Tutup pratinjau">✕</button>
+    <button type="button" class="lightbox-nav lightbox-prev" data-lightbox-prev aria-label="Gambar sebelumnya">←</button>
+    <figure class="lightbox-figure">
+      <img src="" alt="" data-lightbox-img />
+      <figcaption data-lightbox-caption-el></figcaption>
+    </figure>
+    <button type="button" class="lightbox-nav lightbox-next" data-lightbox-next aria-label="Gambar berikutnya">→</button>
+  </div>
+</div>
+{% endblock %}

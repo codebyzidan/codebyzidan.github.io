@@ -1,0 +1,175 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Quick Action Bar -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="text-2xl font-extrabold tracking-tight">Halo, {{ request.user.get_username }}</h2>
+      <p class="text-sm text-base-content/65 mt-0.5">Kelola karya portfolio, profil &amp; CV, layanan, FAQ, serta kontak WhatsApp dari satu tempat.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <c-lb.button as="a" href="{% url 'dashboard:project_create' %}" variant="primary" size="sm">
+        + Tambah Portfolio
+      </c-lb.button>
+      <c-lb.button as="a" href="{% url 'dashboard:profile_edit' %}" variant="neutral" btnStyle="outline" size="sm">
+        Perbarui Profil &amp; CV
+      </c-lb.button>
+      <c-lb.button as="a" href="{% url 'core:home' %}" target="_blank" rel="noopener noreferrer" btnStyle="ghost" size="sm">
+        Buka Situs Publik ↗
+      </c-lb.button>
+    </div>
+  </div>
+
+  <!-- Stats Overview -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <c-lb.stat.group class="w-full bg-base-100 border border-base-300 shadow-xs">
+      <c-lb.stat class="px-5 py-4">
+        <c-lb.stat.title class="text-xs font-bold uppercase tracking-wider">Total Portfolio</c-lb.stat.title>
+        <c-lb.stat.value class="text-primary">{{ stats.total_projects }}</c-lb.stat.value>
+        <c-lb.stat.desc class="whitespace-normal">{{ stats.published_projects }} Published • {{ stats.draft_projects }} Draft • {{ stats.featured_projects }} Unggulan</c-lb.stat.desc>
+      </c-lb.stat>
+    </c-lb.stat.group>
+
+    <c-lb.stat.group class="w-full bg-base-100 border border-base-300 shadow-xs">
+      <c-lb.stat class="px-5 py-4">
+        <c-lb.stat.title class="text-xs font-bold uppercase tracking-wider">Tech Stack &amp; Kategori</c-lb.stat.title>
+        <c-lb.stat.value>{{ stats.total_tech_stacks }}</c-lb.stat.value>
+        <c-lb.stat.desc class="whitespace-normal">Teknologi terdaftar • {{ stats.total_categories }} kategori proyek</c-lb.stat.desc>
+      </c-lb.stat>
+    </c-lb.stat.group>
+
+    <c-lb.stat.group class="w-full bg-base-100 border border-base-300 shadow-xs">
+      <c-lb.stat class="px-5 py-4">
+        <c-lb.stat.title class="text-xs font-bold uppercase tracking-wider">Layanan Beranda</c-lb.stat.title>
+        <c-lb.stat.value>{{ stats.active_services }}</c-lb.stat.value>
+        <c-lb.stat.desc class="whitespace-normal">Aktif dari total {{ stats.total_services }} layanan</c-lb.stat.desc>
+      </c-lb.stat>
+    </c-lb.stat.group>
+
+    <c-lb.stat.group class="w-full bg-base-100 border border-base-300 shadow-xs">
+      <c-lb.stat class="px-5 py-4">
+        <c-lb.stat.title class="text-xs font-bold uppercase tracking-wider">Pertanyaan FAQ</c-lb.stat.title>
+        <c-lb.stat.value>{{ stats.active_faqs }}</c-lb.stat.value>
+        <c-lb.stat.desc class="whitespace-normal">Aktif dari total {{ stats.total_faqs }} pertanyaan</c-lb.stat.desc>
+      </c-lb.stat>
+    </c-lb.stat.group>
+  </div>
+
+  <!-- Site Completeness & Recent Projects -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Completeness Checklist -->
+    <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+      <c-lb.card.body>
+        <c-lb.card.title class="text-base font-extrabold">Status Kelengkapan Situs</c-lb.card.title>
+        <p class="text-xs text-base-content/60">Pastikan elemen kredibilitas dan kontak utama selalu mutakhir.</p>
+
+        <div class="divide-y divide-base-200 mt-3">
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold">Foto Profil</div>
+              <div class="text-xs text-base-content/60">Tampil di halaman Tentang Saya</div>
+            </div>
+            {% if completeness.has_photo %}
+            <c-lb.badge variant="success" style="soft" size="sm">Terunggah</c-lb.badge>
+            {% else %}
+            <c-lb.badge variant="warning" style="soft" size="sm">Belum Ada</c-lb.badge>
+            {% endif %}
+          </div>
+
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold">File CV (PDF)</div>
+              <div class="text-xs text-base-content/60">
+                {% if completeness.has_cv and completeness.cv_updated_at %}
+                  Diperbarui {{ completeness.cv_updated_at|date:"d M Y" }}
+                {% else %}
+                  Belum ada dokumen CV
+                {% endif %}
+              </div>
+            </div>
+            {% if completeness.has_cv %}
+            <c-lb.badge variant="success" style="soft" size="sm">Tersedia</c-lb.badge>
+            {% else %}
+            <c-lb.badge variant="warning" style="soft" size="sm">Belum Ada</c-lb.badge>
+            {% endif %}
+          </div>
+
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold">Nomor WhatsApp</div>
+              <div class="text-xs text-base-content/60 font-mono">{{ completeness.whatsapp_number|default:"Belum diisi" }}</div>
+            </div>
+            {% if completeness.has_whatsapp %}
+            <c-lb.badge variant="success" style="soft" size="sm">Aktif</c-lb.badge>
+            {% else %}
+            <c-lb.badge variant="error" style="soft" size="sm">Perlu Diatur</c-lb.badge>
+            {% endif %}
+          </div>
+        </div>
+
+        <c-lb.card.actions class="mt-3 justify-end">
+          <c-lb.button as="a" href="{% url 'dashboard:profile_edit' %}" size="xs" btnStyle="outline">Edit Profil</c-lb.button>
+          <c-lb.button as="a" href="{% url 'dashboard:settings_edit' %}" size="xs" variant="primary">Atur WA</c-lb.button>
+        </c-lb.card.actions>
+      </c-lb.card.body>
+    </c-lb.card>
+
+    <!-- Latest 5 Modified Projects -->
+    <c-lb.card class="bg-base-100 border border-base-300 shadow-xs lg:col-span-2">
+      <c-lb.card.body>
+        <div class="flex items-center justify-between gap-3">
+          <c-lb.card.title class="text-base font-extrabold">5 Proyek Terakhir Diubah</c-lb.card.title>
+          <a href="{% url 'dashboard:project_list' %}" class="text-xs font-bold text-primary hover:underline">Lihat semua →</a>
+        </div>
+
+        {% if recent_projects %}
+        <div class="overflow-x-auto mt-2">
+          <c-lb.table size="sm" zebra>
+            <thead>
+              <tr>
+                <th>Proyek</th>
+                <th>Kategori</th>
+                <th>Status</th>
+                <th>Diubah</th>
+                <th class="text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for proj in recent_projects %}
+              <tr>
+                <td>
+                  <div class="font-bold text-sm">{{ proj.title }}</div>
+                  {% if proj.is_featured %}
+                  <c-lb.badge variant="accent" size="xs" class="mt-1 font-bold">Unggulan</c-lb.badge>
+                  {% endif %}
+                </td>
+                <td class="text-xs">{{ proj.category.name|default:"—" }}</td>
+                <td>
+                  {% if proj.status == 'published' %}
+                  <c-lb.badge variant="success" style="soft" size="sm">Published</c-lb.badge>
+                  {% else %}
+                  <c-lb.badge variant="warning" style="soft" size="sm">Draft</c-lb.badge>
+                  {% endif %}
+                </td>
+                <td class="text-xs text-base-content/60 whitespace-nowrap">{{ proj.updated_at|date:"d M Y, H:i" }}</td>
+                <td class="text-right whitespace-nowrap">
+                  <c-lb.button as="a" href="{{ proj.get_absolute_url }}" target="_blank" rel="noopener noreferrer" size="xs" btnStyle="ghost">Lihat</c-lb.button>
+                  <c-lb.button as="a" href="{% url 'dashboard:project_edit' proj.pk %}" size="xs" variant="primary" btnStyle="soft">Edit</c-lb.button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </c-lb.table>
+        </div>
+        {% else %}
+        <div class="py-10 text-center space-y-3">
+          <p class="text-sm text-base-content/60">Belum ada proyek portfolio di database.</p>
+          <c-lb.button as="a" href="{% url 'dashboard:project_create' %}" variant="primary" size="sm">+ Tambah Proyek Pertama</c-lb.button>
+        </div>
+        {% endif %}
+      </c-lb.card.body>
+    </c-lb.card>
+  </div>
+</div>
+{% endblock %}

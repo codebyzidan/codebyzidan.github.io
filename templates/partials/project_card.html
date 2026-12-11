@@ -1,0 +1,80 @@
+<article class="pf-card reveal">
+  <a class="pf-card-media" href="{{ project.get_absolute_url }}" aria-label="Lihat detail proyek {{ project.title }}">
+    {% if project.thumbnail %}
+    <img src="{{ project.thumbnail.url }}" alt="{{ project.title }}" loading="lazy" />
+    {% else %}
+    <div class="pf-card-fallback">
+      <div class="mock-window">
+        <div class="mock-bar"><i></i><i></i><i></i></div>
+        <div class="mock-layout">
+          <div class="mock-side"></div>
+          <div class="mock-main">
+            <div class="mock-heading"></div>
+            <div class="mock-panels"><i></i><i></i><i></i></div>
+            <div class="mock-chart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    <div class="pf-card-badges">
+      {% if project.category %}
+      <span class="pf-cat-pill">{{ project.category.name }}</span>
+      {% endif %}
+      {% if project.year %}
+      <span class="pf-year-pill">{{ project.year }}</span>
+      {% endif %}
+    </div>
+  </a>
+
+  <div class="pf-card-body">
+    <h3 class="pf-card-title">
+      <a href="{{ project.get_absolute_url }}">{{ project.title }}</a>
+    </h3>
+    <p class="pf-card-summary">{{ project.summary }}</p>
+
+    {% with all_stacks=project.tech_stacks.all %}
+      {% if all_stacks %}
+      <div class="pf-card-tech" aria-label="Tech stack">
+        {% for stack in all_stacks|slice:":4" %}
+        <span class="pf-tech-badge">{{ stack.name }}</span>
+        {% endfor %}
+        {% if all_stacks|length > 4 %}
+        <span class="pf-tech-badge pf-tech-more">+{{ all_stacks|length|add:"-4" }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="pf-card-footer">
+      <a class="pf-card-detail" href="{{ project.get_absolute_url }}">
+        <span>Lihat Detail</span>
+        <span class="pf-detail-arrow" aria-hidden="true">→</span>
+      </a>
+      <div class="pf-card-ext">
+        {% if project.live_url %}
+        <a class="pf-ext-btn"
+           href="{{ project.live_url }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="Buka Live Demo {{ project.title }}"
+           title="Live Demo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>Demo</span>
+        </a>
+        {% endif %}
+        {% if project.repo_url %}
+        <a class="pf-ext-btn"
+           href="{{ project.repo_url }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="Lihat Repository {{ project.title }}"
+           title="Repository">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>Repo</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</article>

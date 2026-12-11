@@ -1,0 +1,87 @@
+{% load lb_tags %}
+<!DOCTYPE html>
+<html lang="id" data-theme="zids">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Login Admin — {{ site_settings.site_name }}</title>
+  <c-lb.m.dependencies />
+</head>
+<body class="dashboard-body min-h-screen bg-neutral text-base-content flex items-center justify-center p-4">
+  <div class="w-full max-w-md space-y-6">
+    <div class="text-center text-white space-y-2">
+      <a href="{% url 'core:home' %}" class="inline-flex items-center gap-3 font-extrabold text-2xl tracking-tight">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded bg-primary text-accent font-black">Z</span>
+        <span>zids<span class="text-primary">.</span>id</span>
+      </a>
+      <p class="text-xs uppercase tracking-[0.2em] text-accent font-bold">Dashboard Admin Kustom</p>
+    </div>
+
+    <c-lb.card class="bg-base-100 shadow-2xl border border-base-300">
+      <c-lb.card.body class="gap-4">
+        <div>
+          <c-lb.card.title class="text-xl font-extrabold">Masuk ke Panel Admin</c-lb.card.title>
+          <p class="text-sm text-base-content/60 mt-1">Gunakan akun staff atau superuser untuk mengelola portfolio, profil, dan pengaturan situs.</p>
+        </div>
+
+        {% if error_message %}
+        <c-lb.alert variant="error" alertStyle="soft" class="text-sm">
+          <span>{{ error_message }}</span>
+        </c-lb.alert>
+        {% endif %}
+
+        {% if messages %}
+          {% for message in messages %}
+          <c-lb.alert variant="{% if 'error' in message.tags %}error{% elif 'success' in message.tags %}success{% else %}info{% endif %}" alertStyle="soft" class="text-sm">
+            <span>{{ message }}</span>
+          </c-lb.alert>
+          {% endfor %}
+        {% endif %}
+
+        <form method="post" action="{% url 'dashboard:login' %}" class="space-y-4">
+          {% csrf_token %}
+          {% if next_url %}
+          <input type="hidden" name="next" value="{{ next_url }}" />
+          {% endif %}
+
+          <div class="form-control w-full space-y-1.5">
+            <label for="id_username" class="label-text text-xs font-bold uppercase tracking-wider text-base-content/70">Username</label>
+            <c-lb.input id="id_username"
+                        name="username"
+                        type="text"
+                        value="{{ username_value }}"
+                        placeholder="Masukkan username admin"
+                        autocomplete="username"
+                        required
+                        class="w-full" />
+          </div>
+
+          <div class="form-control w-full space-y-1.5">
+            <label for="id_password" class="label-text text-xs font-bold uppercase tracking-wider text-base-content/70">Kata Sandi</label>
+            <c-lb.input id="id_password"
+                        name="password"
+                        type="password"
+                        placeholder="••••••••"
+                        autocomplete="current-password"
+                        required
+                        class="w-full" />
+          </div>
+
+          <div class="pt-2">
+            <c-lb.button type="submit" variant="primary" modifier="block" class="font-bold">
+              Masuk ke Dashboard →
+            </c-lb.button>
+          </div>
+        </form>
+      </c-lb.card.body>
+    </c-lb.card>
+
+    <div class="text-center">
+      <a href="{% url 'core:home' %}" class="text-xs text-white/60 hover:text-accent transition-colors">
+        ← Kembali ke Halaman Publik Zids.id
+      </a>
+    </div>
+  </div>
+</body>
+</html>

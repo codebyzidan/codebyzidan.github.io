@@ -1,0 +1,165 @@
+{% load lb_tags %}
+<!DOCTYPE html>
+<html lang="id" data-theme="zids">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{% block title %}{{ page_title|default:"Dashboard" }} — Admin {{ site_settings.site_name }}{% endblock %}</title>
+  <c-lb.m.dependencies />
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="dashboard-body min-h-screen bg-base-200 text-base-content antialiased">
+
+  <c-lb.drawer drawerId="dashboard-drawer" class="lg:drawer-open" sideClass="z-40">
+    <c-slot name="sideContent">
+      <aside class="flex min-h-full w-72 flex-col bg-neutral text-neutral-content border-r border-white/10">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between px-6 py-5 border-b border-white/10">
+          <a href="{% url 'dashboard:index' %}" class="flex items-center gap-3 font-extrabold text-lg tracking-tight">
+            <span class="relative inline-flex h-8 w-8 items-center justify-center rounded bg-primary text-accent font-black text-base">
+              Z
+            </span>
+            <span>zids<span class="text-primary">.</span>id <span class="ml-1 text-[10px] font-bold uppercase tracking-widest text-accent/90">Admin</span></span>
+          </a>
+        </div>
+
+        <!-- Navigation Menu -->
+        <div class="flex-1 overflow-y-auto px-3 py-4">
+          <c-lb.menu class="w-full gap-1 text-sm">
+            <c-lb.menu.item type="title" class="text-[10px] uppercase tracking-widest text-white/45 px-3 pt-1">
+              Menu Utama
+            </c-lb.menu.item>
+            <c-lb.menu.item href="{% url 'dashboard:index' %}" class="{% if active_nav == 'index' %}bg-primary text-primary-content font-semibold rounded-md{% else %}text-white/80 hover:bg-white/10 rounded-md{% endif %}">
+              <span>Ringkasan</span>
+            </c-lb.menu.item>
+            <c-lb.menu.item href="{% url 'dashboard:project_list' %}" class="{% if active_nav == 'portfolio' %}bg-primary text-primary-content font-semibold rounded-md{% else %}text-white/80 hover:bg-white/10 rounded-md{% endif %}">
+              <span>Portfolio</span>
+            </c-lb.menu.item>
+            <c-lb.menu.item href="{% url 'dashboard:taxonomy_list' %}" class="{% if active_nav == 'taxonomies' %}bg-primary text-primary-content font-semibold rounded-md{% else %}text-white/80 hover:bg-white/10 rounded-md{% endif %}">
+              <span>Kategori &amp; Tech Stack</span>
+            </c-lb.menu.item>
+
+            <c-lb.menu.item type="title" class="text-[10px] uppercase tracking-widest text-white/45 px-3 pt-4">
+              Konten &amp; Profil
+            </c-lb.menu.item>
+            <c-lb.menu.item href="{% url 'dashboard:profile_edit' %}" class="{% if active_nav == 'profile' %}bg-primary text-primary-content font-semibold rounded-md{% else %}text-white/80 hover:bg-white/10 rounded-md{% endif %}">
+              <span>Profil &amp; CV</span>
+            </c-lb.menu.item>
+            <c-lb.menu.item href="{% url 'dashboard:service_list' %}" class="{% if active_nav == 'services' %}bg-primary text-primary-content font-semibold rounded-md{% else %}text-white/80 hover:bg-white/10 rounded-md{% endif %}">
+              <span>Layanan</span>
+            </c-lb.menu.item>
+            <c-lb.menu.item href="{% url 'dashboard:faq_list' %}" class="{% if active_nav == 'faq' %}bg-primary text-primary-content font-semibold rounded-md{% else %}text-white/80 hover:bg-white/10 rounded-md{% endif %}">
+              <span>FAQ</span>
+            </c-lb.menu.item>
+            <c-lb.menu.item href="{% url 'dashboard:settings_edit' %}" class="{% if active_nav == 'settings' %}bg-primary text-primary-content font-semibold rounded-md{% else %}text-white/80 hover:bg-white/10 rounded-md{% endif %}">
+              <span>Pengaturan Situs</span>
+            </c-lb.menu.item>
+          </c-lb.menu>
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div class="p-4 border-t border-white/10 space-y-2">
+          <a href="{% url 'core:home' %}" target="_blank" rel="noopener noreferrer"
+             class="btn btn-sm btn-block bg-white/10 hover:bg-white/20 text-white border-0 justify-between">
+            <span>Lihat Situs Publik</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <form method="post" action="{% url 'dashboard:logout' %}">
+            {% csrf_token %}
+            <c-lb.button type="submit" size="sm" modifier="block" class="bg-error/20 hover:bg-error text-white border-0">
+              Keluar ({{ request.user.get_username }})
+            </c-lb.button>
+          </form>
+        </div>
+      </aside>
+    </c-slot>
+
+    <!-- Main Area -->
+    <div class="flex min-h-screen flex-col">
+      <!-- Top Navbar -->
+      <c-lb.navbar as="header" class="sticky top-0 z-30 bg-base-100/95 backdrop-blur border-b border-base-300 px-4 lg:px-8">
+        <c-lb.navbar.start class="gap-3">
+          <c-lb.drawer.toggle for="dashboard-drawer" class="btn btn-square btn-ghost lg:hidden" aria-label="Buka menu navigasi">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </c-lb.drawer.toggle>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-base-content leading-tight">
+              {{ page_title|default:"Dashboard Admin" }}
+            </h1>
+          </div>
+        </c-lb.navbar.start>
+
+        <c-lb.navbar.end class="gap-2">
+          <c-lb.button as="a" href="{% url 'dashboard:project_create' %}" variant="primary" size="sm" class="hidden sm:inline-flex">
+            + Tambah Portfolio
+          </c-lb.button>
+          <c-lb.badge variant="neutral" style="soft" size="sm" class="hidden md:inline-flex">
+            {{ request.user.get_username }}
+          </c-lb.badge>
+        </c-lb.navbar.end>
+      </c-lb.navbar>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        {% if breadcrumbs %}
+        <div class="mb-4">
+          <c-lb.breadcrumbs size="sm" class="text-base-content/60">
+            {% for crumb in breadcrumbs %}
+              {% if crumb.url %}
+              <c-lb.breadcrumbs.item href="{{ crumb.url }}">{{ crumb.label }}</c-lb.breadcrumbs.item>
+              {% else %}
+              <c-lb.breadcrumbs.item class="font-semibold text-base-content">{{ crumb.label }}</c-lb.breadcrumbs.item>
+              {% endif %}
+            {% endfor %}
+          </c-lb.breadcrumbs>
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </c-lb.drawer>
+
+  <!-- Toast Notifications from django.contrib.messages -->
+  {% if messages %}
+  <c-lb.toast horizontal="end" vertical="top" class="z-50 mt-16 max-w-sm" id="dashboard-toast-stack">
+    {% for message in messages %}
+      {% if 'error' in message.tags %}
+      <c-lb.alert variant="error" class="shadow-lg text-sm">
+        <span>{{ message }}</span>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="this.closest('.alert').remove()" aria-label="Tutup notifikasi">✕</button>
+      </c-lb.alert>
+      {% elif 'warning' in message.tags %}
+      <c-lb.alert variant="warning" class="shadow-lg text-sm">
+        <span>{{ message }}</span>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="this.closest('.alert').remove()" aria-label="Tutup notifikasi">✕</button>
+      </c-lb.alert>
+      {% elif 'success' in message.tags %}
+      <c-lb.alert variant="success" class="shadow-lg text-sm">
+        <span>{{ message }}</span>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="this.closest('.alert').remove()" aria-label="Tutup notifikasi">✕</button>
+      </c-lb.alert>
+      {% else %}
+      <c-lb.alert variant="info" class="shadow-lg text-sm">
+        <span>{{ message }}</span>
+        <button type="button" class="btn btn-ghost btn-xs" onclick="this.closest('.alert').remove()" aria-label="Tutup notifikasi">✕</button>
+      </c-lb.alert>
+      {% endif %}
+    {% endfor %}
+  </c-lb.toast>
+  {% endif %}
+
+  <script>
+    // Auto-dismiss non-error toast alerts gently after 6 seconds
+    window.setTimeout(() => {
+      document.querySelectorAll('#dashboard-toast-stack .alert:not(.alert-error)').forEach(el => {
+        el.style.transition = 'opacity .35s ease';
+        el.style.opacity = '0';
+        window.setTimeout(() => el.remove(), 360);
+      });
+    }, 6000);
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

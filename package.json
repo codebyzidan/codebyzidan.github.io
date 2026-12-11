@@ -1,0 +1,27 @@
+{
+  "name": "website-portfolio",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codebyzidan/Website-Penyedia-Jasa-Digital.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/codebyzidan/Website-Penyedia-Jasa-Digital/issues"
+  },
+  "homepage": "https://github.com/codebyzidan/Website-Penyedia-Jasa-Digital#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3",
+    "daisyui": "5.7",
+    "tailwindcss": "4.3"
+  }
+}

@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Portfolio — {{ site_settings.site_name }}{% endblock %}
+{% block meta_description %}Kumpulan hasil karya website dan aplikasi yang dibangun oleh {{ site_settings.site_name }}, lengkap dengan studi kasus, tech stack, dan tautan demo.{% endblock %}
+{% block og_title %}Portfolio — {{ site_settings.site_name }}{% endblock %}
+{% block og_description %}Kumpulan hasil karya website dan aplikasi oleh {{ site_settings.site_name }}, lengkap dengan studi kasus dan tech stack.{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container page-hero-inner">
+    <div class="page-hero-copy reveal">
+      <span class="eyebrow">Portfolio Karya</span>
+      <h1>Aplikasi &amp; website<br /><span>yang sudah dibangun.</span></h1>
+      <p>Jelajahi kumpulan proyek nyata lengkap dengan latar belakang masalah, pendekatan solusi, teknologi yang digunakan, serta tautan aplikasi maupun kode sumbernya.</p>
+    </div>
+    <div class="page-hero-stat reveal">
+      <strong>{{ total_published_count }}</strong>
+      <span>Karya Dipublikasikan</span>
+    </div>
+  </div>
+</section>
+
+<section class="section portfolio-section">
+  <div class="container">
+    <div class="pf-filter-panel reveal">
+      {% if categories %}
+      <div class="pf-chip-row" role="navigation" aria-label="Filter kategori proyek">
+        {% for chip in category_chips %}
+        <a class="pf-chip{% if chip.is_active %} is-active{% endif %}"
+           href="{% url 'portfolio:list' %}{% if chip.qs %}?{{ chip.qs }}{% endif %}">
+          {{ chip.name }}
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <form class="pf-filter-form" method="get" action="{% url 'portfolio:list' %}">
+        {% if selected_kategori %}
+        <input type="hidden" name="kategori" value="{{ selected_kategori }}" />
+        {% endif %}
+
+        <div class="pf-field pf-field-search">
+          <label for="pf-search" class="sr-only">Cari proyek</label>
+          <input id="pf-search"
+                 type="search"
+                 name="q"
+                 value="{{ search_query }}"
+                 placeholder="Cari judul proyek, ringkasan, atau teknologi..." />
+        </div>
+
+        <div class="pf-field pf-field-select">
+          <label for="pf-tech" class="sr-only">Filter Tech Stack</label>
+          <select id="pf-tech" name="tech">
+            <option value="">Semua Tech Stack</option>
+            {% for stack in tech_stacks %}
+            <option value="{{ stack.slug }}"{% if selected_tech == stack.slug %} selected{% endif %}>{{ stack.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="pf-filter-actions">
+          <button class="btn btn-dark pf-btn-sm" type="submit">Terapkan</button>
+          {% if has_active_filters %}
+          <a class="pf-reset-link" href="{% url 'portfolio:list' %}">Reset Filter</a>
+          {% endif %}
+        </div>
+      </form>
+
+      {% if has_active_filters %}
+      <div class="pf-active-summary">
+        <span>Menampilkan <strong>{{ filtered_count }}</strong> hasil</span>
+        {% if active_category_obj %}
+        <span class="pf-active-tag">Kategori: {{ active_category_obj.name }}</span>
+        {% endif %}
+        {% if active_tech_obj %}
+        <span class="pf-active-tag">Tech: {{ active_tech_obj.name }}</span>
+        {% endif %}
+        {% if search_query %}
+        <span class="pf-active-tag">Kata kunci: “{{ search_query }}”</span>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% if projects %}
+    <div class="pf-grid">
+      {% for project in projects %}
+      {% include 'partials/project_card.html' %}
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav class="pf-pagination" aria-label="Navigasi halaman portfolio">
+      {% if page_obj.has_previous %}
+      <a class="pf-page-btn"
+         href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">
+        ← Sebelumnya
+      </a>
+      {% else %}
+      <span class="pf-page-btn is-disabled" aria-disabled="true">← Sebelumnya</span>
+      {% endif %}
+
+      <div class="pf-page-numbers">
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+          <span class="pf-page-num is-current" aria-current="page">{{ num }}</span>
+          {% elif num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+          <a class="pf-page-num"
+             href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ num }}">{{ num }}</a>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {% if page_obj.has_next %}
+      <a class="pf-page-btn"
+         href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">
+        Berikutnya →
+      </a>
+      {% else %}
+      <span class="pf-page-btn is-disabled" aria-disabled="true">Berikutnya →</span>
+      {% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="pf-empty reveal">
+      <div class="pf-empty-mark" aria-hidden="true">⌘</div>
+      <h2>{% if has_active_filters %}Tidak ada karya yang cocok dengan filter ini.{% else %}Portfolio sedang dalam tahap kurasi.{% endif %}</h2>
+      <p>
+        {% if has_active_filters %}
+          Coba ubah kata kunci pencarian, pilih kategori lain, atau tampilkan semua karya yang tersedia.
+        {% else %}
+          Belum ada karya yang dipublikasikan saat ini. Anda tetap dapat menghubungi saya langsung untuk melihat contoh pengerjaan yang relevan dengan kebutuhan Anda.
+        {% endif %}
+      </p>
+      <div class="pf-empty-actions">
+        {% if has_active_filters %}
+        <a class="btn btn-dark" href="{% url 'portfolio:list' %}">Reset Filter</a>
+        {% endif %}
+        <a class="btn btn-primary" href="{% url 'core:home' %}#kontak">Diskusikan Kebutuhan Anda <span class="arrow">↗</span></a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

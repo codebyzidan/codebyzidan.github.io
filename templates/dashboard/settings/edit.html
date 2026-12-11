@@ -1,0 +1,133 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h2 class="text-xl font-extrabold tracking-tight">Pengaturan Situs &amp; Kontak WhatsApp</h2>
+    <p class="text-sm text-base-content/60">Perubahan nomor dan pesan WhatsApp otomatis berlaku di Navbar, tombol melayang, section Kontak, dan halaman Detail Proyek.</p>
+  </div>
+
+  {% if form.errors %}
+  <c-lb.alert variant="error" alertStyle="soft" class="text-sm">
+    <div class="space-y-1">
+      <div class="font-bold">Gagal menyimpan pengaturan:</div>
+      <ul class="list-disc pl-5 text-xs space-y-0.5">
+        {% for field in form %}
+          {% for err in field.errors %}
+          <li><strong>{{ field.label }}:</strong> {{ err }}</li>
+          {% endfor %}
+        {% endfor %}
+      </ul>
+    </div>
+  </c-lb.alert>
+  {% endif %}
+
+  <form method="post" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    {% csrf_token %}
+
+    <div class="lg:col-span-2 space-y-6">
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-4">
+          <c-lb.card.title class="text-base font-extrabold">Konfigurasi WhatsApp</c-lb.card.title>
+
+          <div class="space-y-1.5">
+            <label for="id_whatsapp_number" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Nomor WhatsApp (Format 62...) *</label>
+            <c-lb.input id="id_whatsapp_number" name="whatsapp_number" type="text" value="{{ form.whatsapp_number.value|default:'' }}" required placeholder="6281234567890" class="w-full font-mono" />
+            <p class="text-[11px] text-base-content/55">Tanpa tanda +, spasi, atau tanda hubung. Diawali kode negara <code>62</code> (10–15 digit angka).</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="id_wa_msg_default" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Pesan Umum (Navbar CTA, Floating WA &amp; Chat Langsung)</label>
+            <c-lb.textarea id="id_wa_msg_default" name="wa_msg_default" rows="2" class="w-full">{{ form.wa_msg_default.value|default:'' }}</c-lb.textarea>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="id_wa_msg_new" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Pesan Topik 1 — Buat Aplikasi Baru</label>
+            <c-lb.textarea id="id_wa_msg_new" name="wa_msg_new" rows="2" class="w-full">{{ form.wa_msg_new.value|default:'' }}</c-lb.textarea>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="id_wa_msg_improve" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Pesan Topik 2 — Kembangkan Aplikasi</label>
+            <c-lb.textarea id="id_wa_msg_improve" name="wa_msg_improve" rows="2" class="w-full">{{ form.wa_msg_improve.value|default:'' }}</c-lb.textarea>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="id_wa_msg_consult" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Pesan Topik 3 — Konsultasi Dulu</label>
+            <c-lb.textarea id="id_wa_msg_consult" name="wa_msg_consult" rows="2" class="w-full">{{ form.wa_msg_consult.value|default:'' }}</c-lb.textarea>
+          </div>
+        </c-lb.card.body>
+      </c-lb.card>
+
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-4">
+          <c-lb.card.title class="text-base font-extrabold">Identitas Situs, SEO &amp; Footer</c-lb.card.title>
+
+          <div class="space-y-1.5">
+            <label for="id_site_name" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Nama Situs *</label>
+            <c-lb.input id="id_site_name" name="site_name" type="text" value="{{ form.site_name.value|default:'' }}" required class="w-full" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="id_meta_description" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Deskripsi Meta SEO Default</label>
+            <c-lb.textarea id="id_meta_description" name="meta_description" rows="3" class="w-full">{{ form.meta_description.value|default:'' }}</c-lb.textarea>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="id_footer_tagline" class="text-xs font-bold uppercase tracking-wider text-base-content/70">Teks Hak Cipta / Tagline Footer</label>
+            <c-lb.input id="id_footer_tagline" name="footer_tagline" type="text" value="{{ form.footer_tagline.value|default:'' }}" class="w-full" />
+          </div>
+        </c-lb.card.body>
+      </c-lb.card>
+    </div>
+
+    <!-- Right Column: Save & Live wa.me Preview -->
+    <div class="space-y-6">
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-4">
+          <c-lb.card.title class="text-base font-extrabold">Simpan Perubahan</c-lb.card.title>
+          <p class="text-xs text-base-content/60">Terakhir diperbarui: {{ site_settings.updated_at|date:"d M Y, H:i" }}</p>
+          <c-lb.button type="submit" variant="primary" modifier="block" class="font-bold">
+            Simpan Pengaturan
+          </c-lb.button>
+        </c-lb.card.body>
+      </c-lb.card>
+
+      <c-lb.card class="bg-base-100 border border-base-300 shadow-xs">
+        <c-lb.card.body class="space-y-3">
+          <c-lb.card.title class="text-base font-extrabold">Pratinjau Tautan WhatsApp</c-lb.card.title>
+          <p class="text-xs text-base-content/60">Uji tautan <code>wa.me</code> yang saat ini aktif setelah disimpan:</p>
+
+          <div class="space-y-2 text-xs">
+            {% if wa_previews.default %}
+            <a href="{{ wa_previews.default }}" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between p-2.5 rounded-md border border-base-300 hover:border-primary bg-base-200/50">
+              <span class="font-bold">1. Umum / Floating &amp; Navbar</span>
+              <span class="text-primary font-bold">Uji ↗</span>
+            </a>
+            <a href="{{ wa_previews.new }}" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between p-2.5 rounded-md border border-base-300 hover:border-primary bg-base-200/50">
+              <span class="font-bold">2. Buat Aplikasi Baru</span>
+              <span class="text-primary font-bold">Uji ↗</span>
+            </a>
+            <a href="{{ wa_previews.improve }}" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between p-2.5 rounded-md border border-base-300 hover:border-primary bg-base-200/50">
+              <span class="font-bold">3. Kembangkan Aplikasi</span>
+              <span class="text-primary font-bold">Uji ↗</span>
+            </a>
+            <a href="{{ wa_previews.consult }}" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between p-2.5 rounded-md border border-base-300 hover:border-primary bg-base-200/50">
+              <span class="font-bold">4. Konsultasi Dulu</span>
+              <span class="text-primary font-bold">Uji ↗</span>
+            </a>
+            {% else %}
+            <c-lb.alert variant="warning" alertStyle="soft" class="text-xs">
+              <span>Nomor WhatsApp belum valid.</span>
+            </c-lb.alert>
+            {% endif %}
+          </div>
+        </c-lb.card.body>
+      </c-lb.card>
+    </div>
+  </form>
+</div>
+{% endblock %}
